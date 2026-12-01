@@ -38,7 +38,7 @@
   "chat-apps.suggestion-caption": "{{why}} · {{program}}",
   "chat-device.header": "游戏语音聊天",
   "chat-device.intro": "游戏内置的语音聊天由游戏本身播放，无法按应用区分。免费的虚拟音频线（VB-Cable）可让 ChatMixr 为语音聊天提供独立声道。",
-  "chat-device.status-failed": "无法播放聊天设备，正在重试。",
+  "chat-device.status-failed": "无法通过聊天设备播放声音，正在重试。",
   "device.battery": "{{battery}}%",
   "device.headset-off": "已关闭",
   "device.hide": "隐藏",
