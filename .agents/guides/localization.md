@@ -18,6 +18,14 @@ The app ships the nine-locale set from the standards' [locales.md](https://githu
 
 German addresses the user as "du" and its forms, including imperatives ("Wähle", not "Wählen Sie"), in the interface, the listing, hero text and release notes (LOC-14). Release notes already published before the switch keep "Sie".
 
+## Terms to keep consistent
+
+The family-wide terms in the standards' LOC-15 win over any choice here. For this app:
+
+- **Tray** (Windows' notification area) is "Infobereich" in German, as Windows says: "Symbol im Infobereich", "Popup im Infobereich", never "Tray" or "Taskleiste". The German hero subline and first screenshot caption still say "Tray-Popup" until a regenerated hero is approved.
+- **Headset** is "auriculares" in Spanish, always plural, as in "todo tipo de auriculares". The Spanish hero headline still says "cualquier auricular" until a regenerated hero is approved.
+- **Chat** (the side of the slider, and the apps on it) is "discussion" in French.
+
 ## What stays English
 
 Logs, settings values, program names and device names are never translated. WinUI's built-in control text (for example a ToggleSwitch's On and Off when the app doesn't set them) follows Windows' own language, not the app's.
