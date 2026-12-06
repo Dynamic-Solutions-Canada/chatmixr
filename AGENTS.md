@@ -56,7 +56,7 @@ Run from WSL with submodules initialised (`git submodule update --init`); setup 
 
 ## Release
 
-ChatMixr is live in the Microsoft Store; its Store ID, identity and privacy policy are in `store-assets/microsoft/listings.md`. Use the `release` skill. A `v*` tag creates a notes-only GitHub Release (`build-msix.yml`) and uploads a Store draft (`store-publish.yml`); submitting the draft is a separate manual run, described in `docs/development.md`.
+ChatMixr is live in the Microsoft Store; its Store ID, identity and privacy policy are in `store-assets/microsoft/listings.md`. Use the `release` skill. A `v*` tag creates a notes-only GitHub Release (`build-msix.yml`) and uploads a Store draft (`store-publish.yml`); submitting the draft is a separate manual run, described in `docs/development.md`. The skill ends by bringing the website's ChatMixr pages (product page, privacy policy, images) in line with the release and deploying them (REL-9, D-133), without waiting to be asked.
 
 ## Guidance map
 
