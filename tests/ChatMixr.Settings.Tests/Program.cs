@@ -18,6 +18,7 @@ var scenarios = new List<(string Name, Action<string> Body)>
     ("a file from a newer version is backed up and loaded as far as this version understands", NewerVersion),
     ("Reset keeps the old file and brings the default chat apps back", ResetKeepsOldFile),
     ("a file saved before device auto-switching existed loads it as off, and a saved true round-trips", AutoSwitchDevicesAdded),
+    ("a file saved before Home Assistant control existed loads it as off, and a saved true round-trips", HomeAssistantAdded),
     ("slider positions, the device order and a recorded shortcut round-trip", DeviceSettingsRoundTrip),
     ("a version 0 file where ChatMixr renamed the cable keeps its names on, with a backup", RenamedCableStaysOn),
     ("a version 0 file where nothing was renamed turns the cable names off", UnrenamedCableTurnsOff),
@@ -85,6 +86,19 @@ void AutoSwitchDevicesAdded(string path)
     result.Settings.AutoSwitchDevices = true;
     store.Save(result.Settings);
     Check(store.Load().Settings.AutoSwitchDevices, "turned on, it stays on after saving and loading again");
+}
+
+void HomeAssistantAdded(string path)
+{
+    File.WriteAllText(path, $$"""{ "SchemaVersion": {{SettingsMigrations.Steps.Count}}, "AutoSwitchHeadsets": true }""");
+    var store = Store(path);
+    var result = store.Load();
+    Check(result.Outcome == SettingsLoadOutcome.Loaded && result.BackupPath == null, "a current file without the field needs no upgrade");
+    Check(!result.Settings.HomeAssistant, "the missing field is off, the default: nothing listens until the user turns it on");
+
+    result.Settings.HomeAssistant = true;
+    store.Save(result.Settings);
+    Check(store.Load().Settings.HomeAssistant, "turned on, it stays on after saving and loading again");
 }
 
 void FirstRun(string path)

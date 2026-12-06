@@ -24,5 +24,6 @@
     <Compile Include="../../ChatMixr/Models/DeviceChanges.cs" Link="Linked/DeviceChanges.cs" />
     <Compile Include="../../ChatMixr/Models/WidgetProtocol.cs" Link="Linked/WidgetProtocol.cs" />
     <Compile Include="../../ChatMixr/Models/AppContainerSid.cs" Link="Linked/AppContainerSid.cs" />
+    <Compile Include="../../ChatMixr/Models/DeviceOptions.cs" Link="Linked/DeviceOptions.cs" />
   </ItemGroup>
 </Project>

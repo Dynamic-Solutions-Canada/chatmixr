@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: '24'
 
-      # Format, gitignore, icon, l10n, listing, notices and screenshot checks, then the portable harnesses.
+      # Format, notices, kit ref, gitignore, icon, l10n, listing, screenshot and hero checks, then the portable harnesses.
       - name: Validate
         run: npm run validate
 

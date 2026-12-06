@@ -40,6 +40,18 @@ public sealed partial class GeneralPage : Page
             SettingsManager.Save();
         };
 
+        // The kit's Home Assistant row (Settings, off by default): it applies the switch through the host and shows
+        // the status, port and key; this page saves the setting.
+        HomeAssistantRow.Host = MainWindow.HomeAssistant.Host;
+        HomeAssistantRow.Window = MixerWindow.Instance;   // read when the row loads, so set before it does
+        HomeAssistantRow.Header = () => UiText.Get("settings.home-assistant-switch");
+        HomeAssistantRow.IsOn = SettingsManager.Current.HomeAssistant;
+        HomeAssistantRow.EnabledChanged += on =>
+        {
+            SettingsManager.Current.HomeAssistant = on;
+            SettingsManager.Save();
+        };
+
         // The kit's Reset row asks on the main window, then runs the reset below (CONF-4). The window
         // is read once the page is shown, since the page never outlives the window that hosts it.
         Loaded += (_, _) => ResetRow.Window = MixerWindow.Instance;

@@ -29,7 +29,7 @@ Translated wording uses the same terms as the in-app catalogs (`ChatMixr/Localiz
 - Apps are told apart by program, so a chat in a browser tab is mixed with the rest of that browser.
 - In-game voice chat needs VB-Cable, which the user installs; ChatMixr never downloads or installs it (its license forbids bundling).
 - Volumes: ChatMixr scales each app's own volume and puts it back on exit and Windows shutdown. A crash can leave apps turned down until ChatMixr next starts.
-- Privacy: no account, ads, analytics or telemetry. Settings and logs are local. The only network request is the "Our other apps" catalog, when that page opens; "Check for updates" opens the Store's updates page.
+- Privacy: no account, ads, analytics or telemetry. Settings and logs are local. The only network request is the "Our other apps" catalog, when that page opens; "Check for updates" opens the Store's updates page. Home Assistant control, off by default, accepts encrypted connections from the local network only and sends nothing to the internet.
 - Not made by or affiliated with SteelSeries. "ChatMix", SteelSeries and Arctis are named only to say what the app works with.
 - The interface is in English, Spanish, French, German, Simplified Chinese, Brazilian Portuguese and Japanese, following Windows or a choice in Settings.
 - Requires Windows 10 (22H2) or Windows 11 (the manifest's minimum version, 10.0.19045.5011).

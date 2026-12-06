@@ -19,6 +19,7 @@ DeviceMicrophone[] microphonePairs =
 var scenarios = new List<(string Name, Action Body)>
 {
     ("a ChatMix report from the Nova 7X receiver gives its game and chat levels", ParsesCapturedReports),
+    ("Home Assistant's output device options are distinct, in order, and map back to their devices", HomeAssistantDeviceOptions),
     ("other reports on the same interface are ignored", IgnoresOtherReports),
     ("power, battery and status messages captured from both receivers parse", ReceiverMessages),
     ("levels above 100 are capped, so a bad report can't raise an app above its own volume", CapsLevels),
@@ -91,6 +92,22 @@ Console.WriteLine($"All {scenarios.Count} scenarios passed.");
 return 0;
 
 // ── Wheel reports ───────────────────────────────────────────────────────
+
+void HomeAssistantDeviceOptions()
+{
+    var options = DeviceOptions.From([
+        ("{a}", "Headphones (Arctis Nova 7X)"),
+        ("{b}", "Speakers"),
+        ("{c}", "Headphones (Arctis Nova 7X)"),
+        ("{d}", "  "),
+    ]);
+
+    Check(options.Options.SequenceEqual(["Headphones (Arctis Nova 7X)", "Speakers", "Headphones (Arctis Nova 7X) (2)", "Device"]),
+        "two identical headsets get distinct options, a blank name shows as Device: " + string.Join(" | ", options.Options));
+    Check(options.IdFor("Headphones (Arctis Nova 7X) (2)") == "{c}", "the second headset's option picks the second headset");
+    Check(options.OptionFor("{B}") == "Speakers", "a device id matches its option whatever its case");
+    Check(options.IdFor("TV") == null && options.OptionFor("{z}") == null, "an option or device not listed maps to nothing");
+}
 
 void ParsesCapturedReports()
 {

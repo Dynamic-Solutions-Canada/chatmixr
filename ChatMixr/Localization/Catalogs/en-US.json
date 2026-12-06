@@ -113,6 +113,8 @@
   "settings.auto-switch-devices-note": "When one becomes available and is first among the ready devices in your order on the Devices page, ChatMixr switches to it; when the device in use goes away, it switches to the first ready one. Off by default, because a TV's or monitor's sound comes and goes each time its screen wakes or changes input.",
   "settings.behaviour": "General",
   "settings.devices-and-keys": "Devices and shortcuts",
+  "settings.home-assistant": "Home Assistant",
+  "settings.home-assistant-switch": "Let Home Assistant control ChatMixr",
   "settings.reset": "Reset",
   "settings.reset-kept": "Start with Windows stays as it is. The chat app list, every slider, the device order and hidden devices go back to their defaults.",
   "settings.shortcut-chat": "Toward chat",

@@ -4,9 +4,10 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 desktop rescap">
+  IgnorableNamespaces="uap uap3 desktop desktop2 rescap">
 
   <!-- The Store identity reserved in Partner Center (Store ID 9N3F55DFWLQP), also store_identity and
        store_publisher in windows-build.json. Signed dev builds are stamped with dev_identity and the
@@ -185,6 +186,17 @@
         <Interface Name="Microsoft.Gaming.XboxGameBar.Private.IXboxGameBarWidgetRecordingResultSummaryPrivate" InterfaceId="7D701751-288D-4C6C-A466-97FBA0D21111" />
       </ProxyStub>
     </Extension>
+
+    <!-- Home Assistant control (Settings, off by default) listens on TCP: ChatMixr's own port 6722 from the family's
+         block 6720 to 6729, or a free port Windows picks when that one is taken (TRAY-12, D-136). The rules are added at
+         install so Windows never prompts, only for ChatMixr.exe, and only on private and domain networks, so the ports
+         stay closed on networks Windows treats as public. Nothing listens while the setting is off. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="ChatMixr.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" LocalPortMin="6720" LocalPortMax="6729" />
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" LocalPortMin="49152" LocalPortMax="65535" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
   </Extensions>
 
   <Capabilities>

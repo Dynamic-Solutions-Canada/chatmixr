@@ -37,6 +37,9 @@ public sealed partial class MainWindow : Window
     /// <summary>The mixer, created with the host and stopped by its exit steps.</summary>
     public static MixEngine Engine { get; private set; } = null!;
 
+    /// <summary>Home Assistant control (Settings, off by default), for the Settings page's row.</summary>
+    internal static HomeAssistantLink HomeAssistant { get; private set; } = null!;
+
     private readonly HostWindow _host;
     private readonly TrayIcon _tray;
     private readonly MixFlyout _flyout;
@@ -169,8 +172,12 @@ public sealed partial class MainWindow : Window
         // The Game Bar widget, served over a pipe only this package's sandboxed widget can open.
         _widget = new WidgetLink(Engine, new WidgetServer(DispatcherQueue));
 
+        // Home Assistant control: starts once the engine has looked at the devices, if the setting is on.
+        HomeAssistant = new HomeAssistantLink(Engine, DispatcherQueue);
+
         _host.AddExitStep("save settings", SettingsManager.Save);
         _host.AddExitStep("disconnect the Game Bar widget", _widget.Dispose);
+        _host.AddExitStep("stop the Home Assistant connection", HomeAssistant.Dispose);
         _host.AddExitStep("release the shortcuts", _shortcuts.Dispose);
         _host.AddExitStep("put app volumes back", Engine.Dispose);
         _host.AddExitStep("remove the tray icon", _tray.Dispose);

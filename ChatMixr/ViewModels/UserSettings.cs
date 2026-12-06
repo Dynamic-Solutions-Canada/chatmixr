@@ -35,6 +35,14 @@ public sealed class UserSettings
     public bool AutoSwitchDevices { get; set; }
 
     /// <summary>
+    /// Let Home Assistant control ChatMixr (an ESPHome device on the local network). Off by default: while off,
+    /// ChatMixr listens on no port and advertises nothing. The encryption key, device id and port are not settings;
+    /// they live in <see cref="Classes.SettingsManager.Credentials"/>, so a reset keeps the pairing. Absent from older
+    /// files, which load it as off.
+    /// </summary>
+    public bool HomeAssistant { get; set; }
+
+    /// <summary>
     /// The mix shortcuts (<see cref="ShortcutTowardChat"/> and <see cref="ShortcutTowardGame"/>) move the
     /// device in use toward chat / game. Off by default, since while on, those combinations stop
     /// reaching other apps.

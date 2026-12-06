@@ -20,6 +20,17 @@ public static class SettingsManager
     /// <summary>Folder name under %AppData% for settings and logs; also named to the shared NLog config through AppLogging.UseDataFolder.</summary>
     public const string DataFolderName = "ChatMixr";
 
+    /// <summary>
+    /// Credentials kept outside <c>settings.json</c>, encrypted to the Windows user (SEC-1): today only the Home
+    /// Assistant pairing (key, device id and port). Its folder, file pattern and entropy are permanent once shipped:
+    /// changing any of them makes what it holds unreadable (kit README, "Credentials").
+    /// </summary>
+    public static ProtectedStore Credentials { get; } = new(
+        () => AppEnvironment.PhysicalDataDirectory(DataFolderName),
+        "protected-{0}.dat",
+        "ChatMixr.ProtectedStore.v1"u8.ToArray(),
+        logError: (message, ex) => Logger.Warn(ex, message));
+
     private static readonly JsonSettingsStore<UserSettings> Store =
         new(Path.Combine(AppEnvironment.DataDirectory(DataFolderName), "settings.json"), SettingsMigrations.Steps);
 

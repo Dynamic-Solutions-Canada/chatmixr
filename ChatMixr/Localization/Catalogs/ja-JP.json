@@ -113,6 +113,8 @@
   "settings.auto-switch-devices-note": "いずれかが使えるようになり、[デバイス] ページの順序で準備ができているデバイスの先頭になると、ChatMixr はそのデバイスに切り替えます。使用中のデバイスがなくなると、最初に準備ができているデバイスに切り替えます。テレビやモニターの音声は画面のスリープ解除や入力切り替えのたびに現れたり消えたりするため、既定ではオフです。",
   "settings.behaviour": "全般",
   "settings.devices-and-keys": "デバイスとショートカット",
+  "settings.home-assistant": "Home Assistant",
+  "settings.home-assistant-switch": "Home Assistant から ChatMixr を操作できるようにする",
   "settings.reset": "リセット",
   "settings.reset-kept": "「Windows の起動時に開始」は変わりません。チャット アプリ、すべてのスライダー、デバイスの順序、非表示のデバイスは既定に戻ります。",
   "settings.shortcut-chat": "チャット側へ",

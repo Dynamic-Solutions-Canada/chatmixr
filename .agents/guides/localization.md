@@ -28,7 +28,7 @@ The family-wide terms in the standards' LOC-15 win over any choice here. For thi
 
 ## What stays English
 
-Logs, settings values, program names and device names are never translated. WinUI's built-in control text (for example a ToggleSwitch's On and Off when the app doesn't set them) follows Windows' own language, not the app's.
+Logs, settings values, program names and device names are never translated. Neither are Home Assistant's entity names ("Output device", "Game-Chat mix"): Home Assistant builds entity ids from them, so a translated name would become a new entity after a language change. They live in `Classes/HomeAssistantLink.cs`, not the catalogs. WinUI's built-in control text (for example a ToggleSwitch's On and Off when the app doesn't set them) follows Windows' own language, not the app's.
 
 ## Language choice
 

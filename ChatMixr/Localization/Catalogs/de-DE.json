@@ -113,6 +113,8 @@
   "settings.auto-switch-devices-note": "Wird eines verfügbar und steht es unter den bereiten Geräten in deiner Reihenfolge auf der Seite „Geräte“ ganz oben, wechselt ChatMixr dorthin; verschwindet das verwendete Gerät, wechselt es zum ersten bereiten. Standardmäßig aus, weil der Ton eines Fernsehers oder Monitors jedes Mal kommt und geht, wenn der Bildschirm aufwacht oder den Eingang wechselt.",
   "settings.behaviour": "Allgemein",
   "settings.devices-and-keys": "Geräte und Tastenkombinationen",
+  "settings.home-assistant": "Home Assistant",
+  "settings.home-assistant-switch": "Home Assistant darf ChatMixr steuern",
   "settings.reset": "Zurücksetzen",
   "settings.reset-kept": "„Mit Windows starten“ bleibt unverändert. Die Chat-Apps, alle Schieberegler, die Gerätereihenfolge und ausgeblendete Geräte werden zurückgesetzt.",
   "settings.shortcut-chat": "Richtung Chat",

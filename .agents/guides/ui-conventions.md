@@ -9,7 +9,7 @@ This app's own interface conventions. The shared family rules are in the standar
 
 - `MixerWindow` hosts the kit's `SettingsShell` (title bar, navigation, built-in Settings, and the fixed footer: "Our other apps", then About). The window adds two menu items in code: Devices, then Chat apps. Never add footer items or restyle the shell.
 - Every page is `ScrollViewer` then `StackPanel Style="{StaticResource PageContentStyle}"`, a `PageTitleStyle` title, then sections. A section is a `SectionHeaderStyle` heading (`FirstSectionHeaderStyle` for the first one under the title) above a `CardBorderStyle` card. These styles come from winui-app-kit's shared XAML (merged in `App.xaml`).
-- The Settings page uses the kit's `StartupSetting`, `LanguageSetting`, `ThemeSetting` and `ResetSetting` rows and saves what they report.
+- The Settings page uses the kit's `StartupSetting`, `LanguageSetting`, `ThemeSetting`, `HomeAssistantSetting` and `ResetSetting` rows and saves what they report. The Home Assistant row has its own card under a "Home Assistant" header, between "Devices and shortcuts" and "Appearance"; only its switch label is ChatMixr's.
 - About is the kit's `AboutPage`, filled from `AboutContent.Create()`; never build an app About page.
 - Pages that follow the mix derive from `LivePage` and redraw from its `OnAttach` handlers, on the engine's `Changed` and on a language change. Pages are never re-navigated to refresh.
 

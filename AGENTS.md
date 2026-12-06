@@ -12,6 +12,7 @@ This repo follows the shared standards at https://github.com/Dynamic-Solutions-C
 - **Mixing:** `Services/MixEngine.cs` owns the audio thread and every pass; other `Services/` talk to Windows and the receivers, and `Models/*.cs` are portable rules that never call Windows, so the Linux harness links them unchanged.
 - **UI:** the tray flyout `Windows/MixFlyout.xaml(.cs)`, the main window `MixerWindow.xaml(.cs)` with `Pages/*`, one row shape (`Classes/CardRow.cs`), and the device list and its actions in `Classes/DeviceList.cs` and `Classes/DeviceActions.cs`.
 - **Game Bar widget:** `ChatMixr.GameBar/`, a UWP app in the same package, served over a pipe (`Models/WidgetProtocol.cs`, `Services/WidgetServer.cs`).
+- **Home Assistant:** `Classes/HomeAssistantLink.cs` maps the mix to ESPHome entities; the connection is the kit's `WinUIAppKit.EspHome`.
 - **Shared code:** plumbing from the WinUI App Kit (`external/winui-app-kit`), the "Our other apps" page from apps-promo (`external/promo`).
 
 The file map, area by area, is in [ARCHITECTURE.md](ARCHITECTURE.md#where-things-live).
@@ -27,6 +28,7 @@ How it all works is in [ARCHITECTURE.md](ARCHITECTURE.md); the receivers' report
 - **Defaults move together, or not at all:** Switch to brings calls along only when they were with the device being replaced, and a headset's microphone when it was the replaced device's or was left behind on a headset no longer in use; a desk microphone stays put (`Models/DefaultRoles.cs`).
 - **Voice chat is never stranded:** whenever in-game voice chat turns off, or ChatMixr exits, the communications default goes back to the user's calls device.
 - **VB-Cable is never downloaded or run by ChatMixr** (its licence forbids bundling).
+- **Home Assistant is opt-in and local:** nothing listens or is advertised until the user turns it on; every connection is encrypted with the user's key, kept with the device id and port in the protected store. Its commands go through `DeviceActions` and `AppOptions` like the popup's, and entity names and keys never change ([ARCHITECTURE.md](ARCHITECTURE.md#home-assistant)).
 - **Untested receivers stay untested:** only the Nova 7X and Nova 7X Gen 2 are measured; never call another model tested.
 
 ## Conventions and gotchas
@@ -52,7 +54,7 @@ Run from WSL with submodules initialised (`git submodule update --init`); setup 
 | `npm run validate` | The Linux gate: format, gitignore, icon, l10n, listing, notices, screenshot and hero checks, then `npm test` | A Windows compile; also run `verify:desktop` |
 | `npm run format` | Rewrites C# outside `external/` to the kit's style | Behaviour |
 
-`docs/development.md` covers each check `validate` runs and the generators (`icons`, `hero`, `generate:notices`); `store-assets/README.md` covers the screenshots and `shots:render`. Before finishing a change, run `npm run validate` and `npm run verify:desktop` (the `desktop` skill).
+`docs/development.md` covers each check `validate` runs and the generators (`icons`, `hero`, `notices`); `store-assets/README.md` covers the screenshots and `shots:render`. Before finishing a change, run `npm run validate` and `npm run verify:desktop` (the `desktop` skill).
 
 ## Release
 
@@ -86,7 +88,8 @@ ChatMixr is live in the Microsoft Store; its Store ID, identity and privacy poli
 | A setting's shape | A step in `Classes/SettingsMigrations.cs` and a scenario in `tests/ChatMixr.Settings.Tests/` |
 | winui-app-kit pin bumped | The `uses:` tags in `.github/workflows/store-publish.yml` and `credential-expiry.yml` (the Store workflow refuses to run when they differ from the pin); the kit's `.editorconfig` and `build/shared.gitignore` (the last part of `.gitignore`) at that tag, then `npm run format` |
 | A language or catalog rule | `.agents/guides/localization.md`, the `localization` block in `windows-build.json` |
-| A NuGet package added, removed or updated | `npm run generate:notices`, and commit the notices file |
-| The Game Bar SDK (`Microsoft.Gaming.XboxGameBar`) updated | `ChatMixrMSIX/Package.appxmanifest`: its classes from the readme, its interfaces from `ChatMixr.GameBar/list-private-interfaces.ps1`; then `npm run generate:notices` |
+| A NuGet package added, removed or updated | Nothing: the packaging writes the notices; `npm run notices` (in `validate`) fails on a licence it can't ship |
+| The Game Bar SDK (`Microsoft.Gaming.XboxGameBar`) updated | `ChatMixrMSIX/Package.appxmanifest`: its classes from the readme, its interfaces from `ChatMixr.GameBar/list-private-interfaces.ps1` |
+| Home Assistant entities, setup steps or what Home Assistant can do | `docs/home-assistant.md` (its YAML examples), `ARCHITECTURE.md#home-assistant`, the manual checks in `docs/development.md` |
 | The widget's pipe messages | `Models/WidgetProtocol.cs`, both ends (`Classes/WidgetLink.cs`, `ChatMixr.GameBar/GameBar/`), the widget scenarios in `tests/ChatMixr.Mixing.Tests/` |
 | A guide or skill moved or removed | The guidance map above and every skill that names it |

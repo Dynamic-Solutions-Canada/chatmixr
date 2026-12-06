@@ -37,9 +37,5 @@
   },
   "listing": {
     "product_name": "ChatMixr"
-  },
-  "notices": {
-    "about_source": "ChatMixr/Classes/AboutContent.cs",
-    "product_name": "ChatMixr"
   }
 }

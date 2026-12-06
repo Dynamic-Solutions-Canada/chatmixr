@@ -66,6 +66,11 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock l10n:Localize.Text="settings.home-assistant" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource CardBorderStyle}">
+                <kitc:HomeAssistantSetting x:Name="HomeAssistantRow" />
+            </Border>
+
             <TextBlock l10n:Localize.Text="settings.appearance" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Spacing="12">

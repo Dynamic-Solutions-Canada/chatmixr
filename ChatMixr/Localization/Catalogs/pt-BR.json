@@ -113,6 +113,8 @@
   "settings.auto-switch-devices-note": "Quando um deles fica disponível e é o primeiro dos dispositivos prontos na sua ordem da página Dispositivos, o ChatMixr passa para ele; quando o dispositivo em uso some, passa para o primeiro pronto. Desativado por padrão, porque o som de uma TV ou monitor aparece e some sempre que a tela acorda ou muda de entrada.",
   "settings.behaviour": "Geral",
   "settings.devices-and-keys": "Dispositivos e atalhos",
+  "settings.home-assistant": "Home Assistant",
+  "settings.home-assistant-switch": "Permitir que o Home Assistant controle o ChatMixr",
   "settings.reset": "Redefinir",
   "settings.reset-kept": "“Iniciar com o Windows” não muda. Os apps de chat, os controles deslizantes, a ordem dos dispositivos e os dispositivos ocultos voltam ao padrão.",
   "settings.shortcut-chat": "Para o chat",
