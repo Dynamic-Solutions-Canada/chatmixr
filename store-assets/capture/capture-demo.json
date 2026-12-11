@@ -1,0 +1,57 @@
+{
+  "playback": [
+    {
+      "id": "demo-headphones",
+      "endpointName": "Headphones",
+      "adapterName": "Arctis Nova 7X",
+      "kind": "Headphones",
+      "containerId": "7c1e5a20-4d3b-4f6e-9a1c-2b8d6e0f3a71",
+      "adapterDevice": "USB\\VID_1038&PID_22A5&MI_00\\7&2F1A3C5D&0&0000",
+      "volume": 100
+    },
+    {
+      "id": "demo-speakers",
+      "endpointName": "Speakers",
+      "adapterName": "Creative Pebble V3",
+      "kind": "Speakers",
+      "containerId": "3e9b2d47-8a1f-4c60-b5e2-9d7a4c1f6b08",
+      "adapterDevice": "USB\\VID_041E&PID_3272&MI_00\\7&1B4E6A2F&0&0000",
+      "volume": 100
+    },
+    {
+      "id": "demo-tv",
+      "endpointName": "LG TV",
+      "adapterName": "NVIDIA High Definition Audio",
+      "kind": "Speakers",
+      "containerId": "a54f8c13-2e6d-4b97-8f30-c1d9e7b25a64",
+      "adapterDevice": "HDAUDIO\\FUNC_01&VEN_10DE&DEV_009A&SUBSYS_10DE1234&REV_1001\\5&3A7C9E1&0&0001",
+      "volume": 100
+    }
+  ],
+  "recording": [
+    {
+      "id": "demo-headset-microphone",
+      "endpointName": "Microphone",
+      "adapterName": "Arctis Nova 7X",
+      "kind": "Headphones",
+      "containerId": "7c1e5a20-4d3b-4f6e-9a1c-2b8d6e0f3a71",
+      "adapterDevice": "USB\\VID_1038&PID_22A5&MI_00\\7&2F1A3C5D&0&0000"
+    }
+  ],
+  "defaults": {
+    "output": "demo-headphones",
+    "calls": "demo-headphones",
+    "microphone": "demo-headset-microphone"
+  },
+  "headset": {
+    "endpoint": "demo-headphones",
+    "on": true,
+    "battery": 64,
+    "game": 80,
+    "chat": 100
+  },
+  "sessions": [
+    { "program": "Discord", "endpoint": "demo-headphones", "volume": 100, "playing": true },
+    { "program": "msedge", "endpoint": "demo-headphones", "volume": 80, "playing": true }
+  ]
+}
