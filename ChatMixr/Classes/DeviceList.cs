@@ -15,6 +15,11 @@ namespace ChatMixr.Classes;
 /// wheel device's slider shows its wheel and snaps back if moved. The list is a ListView whose rows can be dragged into a new order; every row has Hide in
 /// its right-click menu, and on the Devices page also Move up, Move down and Hide buttons. Hidden
 /// devices are left out (the Devices page lists them separately).
+/// <para>
+/// Each row and each of its controls has an automation ID made of a fixed name and the device's endpoint
+/// id ("MixSlider_" + id), the same in every language, so the Store capture script can find a device's
+/// card, slider or Switch to button without reading translated text.
+/// </para>
 /// </summary>
 internal static class DeviceList
 {
@@ -26,6 +31,16 @@ internal static class DeviceList
         list.CanDragItems = true;
         list.CanReorderItems = true;
         list.AllowDrop = true;
+
+        // The list wraps each card in a ListViewItem, which is what UI automation sees as the row, so
+        // the row's id goes on that container rather than on the card inside it.
+        list.ContainerContentChanging += (_, args) =>
+        {
+            if (args.Item is DeviceRow row)
+            {
+                AutomationProperties.SetAutomationId(args.ItemContainer, "DeviceRow_" + row.DeviceId);
+            }
+        };
         list.DragItemsCompleted += (_, _) =>
         {
             var order = list.Items.OfType<DeviceRow>().Select(r => r.DeviceId).ToList();
@@ -124,6 +139,8 @@ internal static class DeviceList
             // Test, then Switch to (or, on the device in use, its menu alone) at the right edge: the
             // device's main action ends the row.
             _test = IconTextButton(PlayGlyph, "", () => DeviceActions.ToggleTest(DeviceId));
+            AutomationProperties.SetAutomationId(_test, "TestButton_" + deviceId);
+            AutomationProperties.SetAutomationId(_slider, "MixSlider_" + deviceId);
             Actions.Children.Add(_test);
             Actions.Children.Add(_useHost);
             if (withPageButtons)
@@ -131,6 +148,9 @@ internal static class DeviceList
                 _up = IconButton("", "", "", () => DeviceActions.Move(DeviceId, -1));
                 _down = IconButton("", "", "", () => DeviceActions.Move(DeviceId, 1));
                 _hide = IconButton(MixVisuals.HideGlyph, "", "", () => DeviceActions.Hide(DeviceId));
+                AutomationProperties.SetAutomationId(_up, "MoveUp_" + deviceId);
+                AutomationProperties.SetAutomationId(_down, "MoveDown_" + deviceId);
+                AutomationProperties.SetAutomationId(_hide, "HideDevice_" + deviceId);
                 Actions.Children.Add(_up);
                 Actions.Children.Add(_down);
                 Actions.Children.Add(_hide);
@@ -138,6 +158,7 @@ internal static class DeviceList
 
             // Right-click (or the context key): Hide, in the popup too.
             _hideItem.Click += (_, _) => DeviceActions.Hide(DeviceId);
+            AutomationProperties.SetAutomationId(_hideItem, "HideMenuItem_" + deviceId);
             var menu = new MenuFlyout();
             menu.Items.Add(_hideItem);
             ContextFlyout = menu;
@@ -281,6 +302,7 @@ internal static class DeviceList
                 }
 
                 var more = new DropDownButton { Flyout = menu, VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetAutomationId(more, "SwitchMore_" + DeviceId);
                 Relabel(more, UiText.Format("device.switch-more-name", ("device", device.Name)), UiText.Get("device.switch-more-tip"));
                 return more;
             }
@@ -293,6 +315,7 @@ internal static class DeviceList
                 VerticalAlignment = VerticalAlignment.Center,
             };
             AutomationProperties.SetName(button, UiText.Format("device.switch-name", ("device", device.Name)));
+            AutomationProperties.SetAutomationId(button, "SwitchTo_" + DeviceId);
             ToolTipService.SetToolTip(button, UiText.Get("device.switch-tip"));
             button.Click += (_, _) => DeviceActions.SwitchTo(DeviceId, SwitchScope.Follow);
             return button;
@@ -302,22 +325,29 @@ internal static class DeviceList
         private MenuFlyout SwitchMenu(OutputDevice device)
         {
             var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedRight };
-            menu.Items.Add(MenuItem(OutputGlyph, "device.switch-output", SwitchScope.Output, !device.IsDefault));
-            menu.Items.Add(MenuItem(CallsGlyph, "device.switch-calls", SwitchScope.Calls, !device.IsCalls));
+            menu.Items.Add(MenuItem(OutputGlyph, "device.switch-output", SwitchScope.Output, !device.IsDefault, "SwitchOutput_"));
+            menu.Items.Add(MenuItem(CallsGlyph, "device.switch-calls", SwitchScope.Calls, !device.IsCalls, "SwitchCalls_"));
             if (device.HasMicrophone)
             {
-                menu.Items.Add(MenuItem(MicrophoneGlyph, "device.switch-mic", SwitchScope.Microphone, !device.IsMicrophone));
+                menu.Items.Add(MenuItem(MicrophoneGlyph, "device.switch-mic", SwitchScope.Microphone, !device.IsMicrophone, "SwitchMicrophone_"));
             }
 
             bool allHere = device.IsDefault && device.IsCalls && (!device.HasMicrophone || device.IsMicrophone);
             menu.Items.Add(new MenuFlyoutSeparator());
-            menu.Items.Add(MenuItem(null, device.HasMicrophone ? "device.switch-all" : "device.switch-all-no-mic", SwitchScope.All, !allHere));
+            menu.Items.Add(MenuItem(null, device.HasMicrophone ? "device.switch-all" : "device.switch-all-no-mic", SwitchScope.All, !allHere, "SwitchAll_"));
             return menu;
         }
 
-        private MenuFlyoutItem MenuItem(string? glyph, string key, SwitchScope scope, bool enabled)
+        /// <summary>One switch menu item that moves <paramref name="scope"/> to this device.</summary>
+        /// <param name="glyph">Its icon, or null for none.</param>
+        /// <param name="key">The catalog key of its text.</param>
+        /// <param name="scope">The roles it moves.</param>
+        /// <param name="enabled">False when those roles are already here.</param>
+        /// <param name="automationPrefix">Its language-neutral automation ID, before the device's id.</param>
+        private MenuFlyoutItem MenuItem(string? glyph, string key, SwitchScope scope, bool enabled, string automationPrefix)
         {
             var item = new MenuFlyoutItem { Text = UiText.Get(key), IsEnabled = enabled };
+            AutomationProperties.SetAutomationId(item, automationPrefix + DeviceId);
             if (glyph != null)
             {
                 item.Icon = new FontIcon { Glyph = glyph };

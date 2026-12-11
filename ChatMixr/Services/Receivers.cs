@@ -49,7 +49,7 @@ internal static partial class SupportedReceivers
 /// one ChatMixr understands. Reading ends when the receiver is unplugged or <see cref="Dispose"/> is
 /// called, and <see cref="Ended"/> is raised once either way.
 /// </summary>
-internal sealed class Receiver : IDisposable
+internal sealed class Receiver : IReceiver
 {
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
 
@@ -71,10 +71,10 @@ internal sealed class Receiver : IDisposable
     public Guid ContainerId { get; }
 
     /// <summary>Raised on the reader thread for every message ChatMixr understands.</summary>
-    public event Action<Receiver, ReceiverReport>? Reported;
+    public event Action<IReceiver, ReceiverReport>? Reported;
 
     /// <summary>Raised on the reader thread when reading stops for good.</summary>
-    public event Action<Receiver>? Ended;
+    public event Action<IReceiver>? Ended;
 
     private Receiver(string path, Guid containerId, SafeFileHandle handle, int reportLength, SafeFileHandle? requests, int requestLength)
     {

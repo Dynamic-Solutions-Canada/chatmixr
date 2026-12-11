@@ -113,7 +113,8 @@ It writes:
 | --- | --- | --- |
 | Settings (`settings.json`), including each device's slider, the device order, hidden devices, in-game voice chat on or off, the calls device (Windows' communications default as last chosen), the cable's original names and hidden entrance (kept through Reset settings), and the names of the 30 programs most recently heard (for the chat app suggestions) | `%AppData%\ChatMixr\` | Removed, see below |
 | Settings backups: `settings.json.v<version>.bak` before an upgrade, `.bad` for an unreadable file, `.<time>.reset` after Reset settings | `%AppData%\ChatMixr\` | Removed, see below |
-| Apps' volumes before ChatMixr scaled them (`volume-baselines.json`), while it runs or after a crash | `%AppData%\ChatMixr\` | Removed, see below |
+| Apps' volumes before ChatMixr scaled them (`volume-baselines.json`), while it runs or after a crash; never written while the capture demo is on | `%AppData%\ChatMixr\` | Removed, see below |
+| The capture demo's fake hardware (`capture-demo.json`), read once at start, only by builds signed with the shared development certificate; never written by ChatMixr, only copied there for screenshots (`store-assets/README.md`) | `%AppData%\ChatMixr\` | Removed, see below |
 | Logs (`logs.<start time>.txt`, the last few kept) | `%AppData%\ChatMixr\` | Removed, see below |
 | The Home Assistant pairing: encryption key, device id and port (`protected-home-assistant.dat`, encrypted to the Windows user, kept through Reset settings) | `%AppData%\ChatMixr\` | Removed, see below |
 | Each app's own volume on a headset | Windows' per-app volume settings | Kept; put back on a clean exit |

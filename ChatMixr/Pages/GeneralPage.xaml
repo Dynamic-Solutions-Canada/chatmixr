@@ -7,7 +7,7 @@
     xmlns:kitc="using:WinUIAppKit.Controls">
     <ScrollViewer>
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock l10n:Localize.Text="kit.settings.title" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock l10n:Localize.Text="kit.settings.title" AutomationProperties.AutomationId="SettingsPageTitle" Style="{StaticResource PageTitleStyle}" />
 
             <!-- The kit's "settings were reset" notice goes here, after an unreadable settings file (CONF-2) -->
             <ContentPresenter x:Name="NoticeHost" />
@@ -23,17 +23,17 @@
             <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Spacing="12">
                     <StackPanel Spacing="2">
-                        <cls:LabeledSwitch x:Name="AutoSwitchSwitch" Toggled="AutoSwitchSwitch_Toggled" />
+                        <cls:LabeledSwitch x:Name="AutoSwitchSwitch" AutomationProperties.AutomationId="AutoSwitchSwitch" Toggled="AutoSwitchSwitch_Toggled" />
                         <TextBlock l10n:Localize.Text="settings.auto-switch-note" Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Spacing="2">
-                        <cls:LabeledSwitch x:Name="AutoSwitchDevicesSwitch" Toggled="AutoSwitchDevicesSwitch_Toggled" />
+                        <cls:LabeledSwitch x:Name="AutoSwitchDevicesSwitch" AutomationProperties.AutomationId="AutoSwitchDevicesSwitch" Toggled="AutoSwitchDevicesSwitch_Toggled" />
                         <TextBlock l10n:Localize.Text="settings.auto-switch-devices-note" Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                     <StackPanel Spacing="2">
-                        <cls:LabeledSwitch x:Name="ShortcutsSwitch" Toggled="ShortcutsSwitch_Toggled" />
+                        <cls:LabeledSwitch x:Name="ShortcutsSwitch" AutomationProperties.AutomationId="ShortcutsSwitch" Toggled="ShortcutsSwitch_Toggled" />
                         <TextBlock x:Name="ShortcutsNote" Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                         <!-- The two shortcuts: click to record a new combination, the arrow to restore the default -->
@@ -48,16 +48,16 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock l10n:Localize.Text="settings.shortcut-chat" VerticalAlignment="Center" />
-                            <Button x:Name="ChatShortcutButton" Grid.Column="1" MinWidth="160" Click="ShortcutButton_Click"
+                            <Button x:Name="ChatShortcutButton" AutomationProperties.AutomationId="ChatShortcutButton" Grid.Column="1" MinWidth="160" Click="ShortcutButton_Click"
                                     PreviewKeyDown="ShortcutButton_PreviewKeyDown" LostFocus="ShortcutButton_LostFocus" />
-                            <Button x:Name="ChatShortcutReset" Grid.Column="2" Click="ShortcutReset_Click"
+                            <Button x:Name="ChatShortcutReset" AutomationProperties.AutomationId="ChatShortcutReset" Grid.Column="2" Click="ShortcutReset_Click"
                                     l10n:Localize.Name="settings.shortcut-reset" l10n:Localize.ToolTip="settings.shortcut-reset">
                                 <FontIcon Glyph="&#xE7A7;" FontSize="14" />
                             </Button>
                             <TextBlock Grid.Row="1" l10n:Localize.Text="settings.shortcut-game" VerticalAlignment="Center" />
-                            <Button x:Name="GameShortcutButton" Grid.Row="1" Grid.Column="1" MinWidth="160" Click="ShortcutButton_Click"
+                            <Button x:Name="GameShortcutButton" AutomationProperties.AutomationId="GameShortcutButton" Grid.Row="1" Grid.Column="1" MinWidth="160" Click="ShortcutButton_Click"
                                     PreviewKeyDown="ShortcutButton_PreviewKeyDown" LostFocus="ShortcutButton_LostFocus" />
-                            <Button x:Name="GameShortcutReset" Grid.Row="1" Grid.Column="2" Click="ShortcutReset_Click"
+                            <Button x:Name="GameShortcutReset" AutomationProperties.AutomationId="GameShortcutReset" Grid.Row="1" Grid.Column="2" Click="ShortcutReset_Click"
                                     l10n:Localize.Name="settings.shortcut-reset" l10n:Localize.ToolTip="settings.shortcut-reset">
                                 <FontIcon Glyph="&#xE7A7;" FontSize="14" />
                             </Button>
@@ -71,7 +71,7 @@
                 <kitc:HomeAssistantSetting x:Name="HomeAssistantRow" />
             </Border>
 
-            <TextBlock l10n:Localize.Text="settings.appearance" Style="{StaticResource SectionHeaderStyle}" />
+            <TextBlock l10n:Localize.Text="settings.appearance" AutomationProperties.AutomationId="AppearanceHeader" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Spacing="12">
                     <kitc:LanguageSetting x:Name="LanguageRow" />

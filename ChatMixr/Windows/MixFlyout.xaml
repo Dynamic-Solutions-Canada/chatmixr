@@ -15,11 +15,11 @@
 
         <!-- Header -->
         <Grid Padding="18,14,14,10">
-            <TextBlock l10n:Localize.Text="flyout.header" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock l10n:Localize.Text="flyout.header" AutomationProperties.AutomationId="FlyoutHeader" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
         </Grid>
 
         <!-- One card per device (DeviceList); drag a card to reorder -->
-        <ListView x:Name="Devices" Grid.Row="1" Padding="10,0,10,4">
+        <ListView x:Name="Devices" AutomationProperties.AutomationId="DeviceList" Grid.Row="1" Padding="10,0,10,4">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="Padding" Value="0" />
@@ -58,17 +58,17 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="40" />
                 </Grid.ColumnDefinitions>
-                <Button x:Name="MuteButton" Click="MuteButton_Click" Padding="8,6,8,6" Background="Transparent" BorderThickness="0">
+                <Button x:Name="MuteButton" AutomationProperties.AutomationId="MuteButton" Click="MuteButton_Click" Padding="8,6,8,6" Background="Transparent" BorderThickness="0">
                     <FontIcon x:Name="MuteIcon" FontSize="16" />
                 </Button>
-                <Slider x:Name="VolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" StepFrequency="1"
+                <Slider x:Name="VolumeSlider" AutomationProperties.AutomationId="VolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" StepFrequency="1"
                         IsThumbToolTipEnabled="False" VerticalAlignment="Center" ValueChanged="VolumeSlider_ValueChanged" />
                 <TextBlock x:Name="VolumeText" Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" TextAlignment="Right" />
             </Grid>
             <!-- Options: in-game voice chat (with what to pick in games, or where to set it up), headset
                  auto-switching and the mix shortcuts, in a panel above the button; the same switches as
                  the Settings and Chat apps pages -->
-            <Button x:Name="OptionsButton" Grid.Column="1" Padding="8,6,8,6" VerticalAlignment="Center"
+            <Button x:Name="OptionsButton" AutomationProperties.AutomationId="OptionsButton" Grid.Column="1" Padding="8,6,8,6" VerticalAlignment="Center"
                     l10n:Localize.Name="flyout.options" l10n:Localize.ToolTip="flyout.options">
                 <FontIcon Glyph="&#xE9E9;" FontSize="16" />
                 <Button.Flyout>
@@ -83,16 +83,16 @@
                             </Style>
                         </Flyout.FlyoutPresenterStyle>
                         <StackPanel Spacing="6" Width="352">
-                            <cls:LabeledSwitch x:Name="InGameChatSwitch" Toggled="InGameChatSwitch_Toggled" />
+                            <cls:LabeledSwitch x:Name="InGameChatSwitch" AutomationProperties.AutomationId="InGameChatSwitch" Toggled="InGameChatSwitch_Toggled" />
                             <!-- No cable installed yet: where to set up in-game voice chat instead of the switch -->
-                            <HyperlinkButton x:Name="SetUpInGameChat" Click="SetUpInGameChat_Click" Padding="0" Visibility="Collapsed"
+                            <HyperlinkButton x:Name="SetUpInGameChat" AutomationProperties.AutomationId="SetUpInGameChat" Click="SetUpInGameChat_Click" Padding="0" Visibility="Collapsed"
                                              l10n:Localize.Content="in-game-chat.set-up" />
                             <!-- While the switch is on: the device to pick in games and chat apps -->
                             <TextBlock x:Name="InGameChatInstruction" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,-4,0,8" Visibility="Collapsed" />
-                            <cls:LabeledSwitch x:Name="AutoSwitchSwitch" Toggled="AutoSwitchSwitch_Toggled" />
-                            <cls:LabeledSwitch x:Name="AutoSwitchDevicesSwitch" Toggled="AutoSwitchDevicesSwitch_Toggled" />
-                            <cls:LabeledSwitch x:Name="ShortcutsSwitch" Toggled="ShortcutsSwitch_Toggled" />
+                            <cls:LabeledSwitch x:Name="AutoSwitchSwitch" AutomationProperties.AutomationId="AutoSwitchSwitch" Toggled="AutoSwitchSwitch_Toggled" />
+                            <cls:LabeledSwitch x:Name="AutoSwitchDevicesSwitch" AutomationProperties.AutomationId="AutoSwitchDevicesSwitch" Toggled="AutoSwitchDevicesSwitch_Toggled" />
+                            <cls:LabeledSwitch x:Name="ShortcutsSwitch" AutomationProperties.AutomationId="ShortcutsSwitch" Toggled="ShortcutsSwitch_Toggled" />
                             <!-- Turning the shortcuts on found one already taken by another app -->
                             <TextBlock x:Name="ShortcutsProblem" l10n:Localize.Text="settings.shortcuts-taken" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
@@ -101,7 +101,7 @@
                 </Button.Flyout>
             </Button>
             <!-- The main window, where devices, chat apps and settings live -->
-            <Button Grid.Column="2" Click="Open_Click" Padding="8,6,8,6" VerticalAlignment="Center"
+            <Button Grid.Column="2" AutomationProperties.AutomationId="OpenButton" Click="Open_Click" Padding="8,6,8,6" VerticalAlignment="Center"
                     l10n:Localize.Name="flyout.open-tip" l10n:Localize.ToolTip="flyout.open-tip">
                 <FontIcon Glyph="&#xE713;" FontSize="16" />
             </Button>

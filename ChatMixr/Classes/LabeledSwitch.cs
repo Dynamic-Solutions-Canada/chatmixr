@@ -11,7 +11,8 @@ namespace ChatMixr.Classes;
 /// whose text shows on hover and, when clicked, in a small panel. Clicking the label toggles the
 /// switch, and the label is its accessible name. Used for every ChatMixr switch, in XAML with
 /// <see cref="LabelKey"/> (and <see cref="HelpKey"/>) set to catalog keys; the kit's Settings rows
-/// keep their own layout.
+/// keep their own layout. An <c>AutomationProperties.AutomationId</c> set on it in XAML moves to the
+/// switch itself, since the Grid around it has no automation peer for UI automation to find.
 /// </summary>
 public sealed partial class LabeledSwitch : Grid
 {
@@ -71,6 +72,17 @@ public sealed partial class LabeledSwitch : Grid
 
         _switch.Toggled += (_, e) => Toggled?.Invoke(this, e);
         _label.Tapped += OnLabelTapped;
+        RegisterPropertyChangedCallback(Microsoft.UI.Xaml.Automation.AutomationProperties.AutomationIdProperty, ForwardAutomationId);
+    }
+
+    /// <summary>
+    /// Give the inner switch the automation ID set on this control, so the Store capture script finds the
+    /// switch (the part with a toggle pattern) by an ID that is the same in every language.
+    /// </summary>
+    private void ForwardAutomationId(DependencyObject sender, DependencyProperty property)
+    {
+        string id = Microsoft.UI.Xaml.Automation.AutomationProperties.GetAutomationId(this);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(_switch, id);
     }
 
     /// <summary>The catalog key of the label; it relabels itself when the language changes.</summary>

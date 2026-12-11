@@ -1,6 +1,7 @@
 using ChatMixr.Classes;
 using ChatMixr.Pages;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using WinUIAppKit.Localization;
 using WinUIAppKit.Pages;
@@ -81,21 +82,34 @@ public sealed partial class MixerWindow : Window
         Shell.Select(tag);
     }
 
+    /// <summary>This window's own items, main content first (UI-2); the shell owns Settings and the footer.</summary>
     private void BuildMenu()
     {
         Shell.MenuItems.Clear();
-        Shell.MenuItems.Add(new NavigationViewItem
+        Shell.MenuItems.Add(CreateNavItem(DevicesTag, "nav.devices", "", "NavDevices"));
+        Shell.MenuItems.Add(CreateNavItem(ChatAppsTag, "nav.chat-apps", "", "NavChatApps"));
+    }
+
+    /// <summary>
+    /// One navigation item built in code. It gets an automation ID because, unlike XAML elements, it has
+    /// no <c>x:Name</c> to supply one, and the Store capture script must find it by something that does
+    /// not change with the interface language. The built-in Settings item already has WinUI's own ID,
+    /// <c>SettingsItem</c>.
+    /// </summary>
+    /// <param name="tag">The page's navigation tag.</param>
+    /// <param name="textKey">The catalog key of its label.</param>
+    /// <param name="glyph">The Segoe Fluent Icons glyph.</param>
+    /// <param name="automationId">The language-neutral automation ID.</param>
+    private static NavigationViewItem CreateNavItem(string tag, string textKey, string glyph, string automationId)
+    {
+        var item = new NavigationViewItem
         {
-            Content = UiText.Get("nav.devices"),
-            Tag = DevicesTag,
-            Icon = new FontIcon { Glyph = "" },
-        });
-        Shell.MenuItems.Add(new NavigationViewItem
-        {
-            Content = UiText.Get("nav.chat-apps"),
-            Tag = ChatAppsTag,
-            Icon = new FontIcon { Glyph = "" },
-        });
+            Content = UiText.Get(textKey),
+            Tag = tag,
+            Icon = new FontIcon { Glyph = glyph },
+        };
+        AutomationProperties.SetAutomationId(item, automationId);
+        return item;
     }
 
     // ── Navigation ──────────────────────────────────────────────────────

@@ -45,7 +45,7 @@ public sealed class MixEngine : IDisposable
 
     // Owned by the audio thread.
     private readonly SessionVolumeTracker _tracker;
-    private readonly Dictionary<string, Receiver> _receivers = new();
+    private readonly Dictionary<string, IReceiver> _receivers = new();
     private readonly HashSet<string> _notChatMixPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<Guid, MixLevels?> _wheels = new();
 
@@ -561,7 +561,7 @@ public sealed class MixEngine : IDisposable
     private void Scan(bool apply)
     {
         var openPaths = _receivers.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var receiver in Receiver.OpenNew(openPaths, _notChatMixPaths))
+        foreach (var receiver in OpenNewReceivers(openPaths))
         {
             // Late only for a receiver that wasn't connected at all: its two interfaces can open in
             // different scans, and the second of a receiver found at start isn't a new arrival.
@@ -645,6 +645,27 @@ public sealed class MixEngine : IDisposable
     }
 
     /// <summary>
+    /// Receivers that appeared since the last scan, opened but not started: the real ones Windows lists,
+    /// or, in the capture demo, its one fake receiver (<see cref="DemoHardware"/>) until it is open.
+    /// </summary>
+    /// <param name="openPaths">Interfaces already open; never returned again.</param>
+    private IEnumerable<IReceiver> OpenNewReceivers(IReadOnlySet<string> openPaths)
+    {
+        if (!DemoHardware.On)
+        {
+            return Receiver.OpenNew(openPaths, _notChatMixPaths);
+        }
+
+        // The demo never looks for real receivers, even with one plugged into the capture machine.
+        if (DemoHardware.Receiver is { } demo && !openPaths.Contains(demo.Path))
+        {
+            return [demo];
+        }
+
+        return [];
+    }
+
+    /// <summary>
     /// Give the cable's two ends ChatMixr's names (what games show, and a warning for the side that
     /// appears among microphones), once, remembering the old names through <see cref="CableRenamed"/>.
     /// </summary>
@@ -695,8 +716,7 @@ public sealed class MixEngine : IDisposable
         Logger.Info("Renamed {Old} to {New}", endpoint.EndpointName, name);
         string old = endpoint.EndpointName;
         _ui.TryEnqueue(() => CableRenamed?.Invoke(endpoint.Id, old));
-        string full = endpoint.AdapterName.Length > 0 ? $"{name} ({endpoint.AdapterName})" : name;
-        return endpoint with { EndpointName = name, Name = full };
+        return endpoint with { EndpointName = name, Name = OutputInfo.FullName(name, endpoint.AdapterName) };
     }
 
     /// <summary>
@@ -1029,7 +1049,7 @@ public sealed class MixEngine : IDisposable
     /// last interface is gone, a headset that was on counts as turning off: auto-switching runs after a
     /// later scan (<see cref="SwitchAfterScan"/>), once Windows has removed what went with it.
     /// </summary>
-    private void OnReceiverEnded(Receiver receiver)
+    private void OnReceiverEnded(IReceiver receiver)
     {
         _receivers.Remove(receiver.Path);
         Guid container = receiver.ContainerId;

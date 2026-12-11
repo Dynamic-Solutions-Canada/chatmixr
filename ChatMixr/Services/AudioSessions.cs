@@ -5,41 +5,16 @@ using static ChatMixr.Services.CoreAudio;
 
 namespace ChatMixr.Services;
 
-/// <summary>An active playback endpoint.</summary>
-/// <param name="Id">Windows' endpoint id, stable while the device stays on the same port.</param>
-/// <param name="Name">The name Windows shows, for example "Headphones (Arctis Nova 7X)".</param>
-/// <param name="ContainerId">The physical device it belongs to (matches a receiver's HID container), or null.</param>
-/// <param name="Kind">What kind of device it is.</param>
-/// <param name="EndpointName">The endpoint's own name, for example "Headphones" or "CABLE Input".</param>
-/// <param name="AdapterName">The device it belongs to, for example "Arctis Nova 7X".</param>
-/// <param name="AdapterDevice">That device's Windows instance id, for example "ROOT\MEDIA\0001"; null when unknown.</param>
-public sealed record OutputInfo(string Id, string Name, Guid? ContainerId, OutputKind Kind, string EndpointName, string AdapterName, string? AdapterDevice)
-{
-    /// <summary>The endpoint as the chat device pairing sees it.</summary>
-    public Models.AudioEndpoint ForPairing => new(Id, EndpointName, AdapterName, ContainerId, AdapterDevice);
-}
-
-/// <summary>One app's audio on an endpoint, valid only inside <see cref="AudioSessions.ForEachSession"/>.</summary>
-public interface IAppSession
-{
-    /// <summary>Windows' identifier for this session instance.</summary>
-    string SessionId { get; }
-
-    /// <summary>The program's name without ".exe", for example "Discord".</summary>
-    string ProgramName { get; }
-
-    /// <summary>The session's own volume, 0 to 1.</summary>
-    float Volume { get; set; }
-
-    /// <summary>True while the app is playing sound; false for a session it opened and left idle.</summary>
-    bool IsPlaying { get; }
-}
-
 /// <summary>
 /// Lists endpoints and reads and sets app and device volumes through Core Audio. Call it from the mix
 /// engine's audio thread, except <see cref="OpenClient"/>, which the relay and test threads also use
 /// for their own streams (each call makes its own COM objects). COM objects are released before each
 /// call returns.
+/// <para>
+/// While the capture demo is on (<see cref="DemoHardware"/>), every public call reads or changes the
+/// demo's in-memory devices instead, and <see cref="OpenClient"/> refuses: no Core Audio object is
+/// created at all.
+/// </para>
 /// </summary>
 internal static class AudioSessions
 {
@@ -88,6 +63,11 @@ internal static class AudioSessions
     /// <summary>Every endpoint in one direction in the given states (active unless said), in Windows' order.</summary>
     private static List<OutputInfo> ListEndpoints(EDataFlow flow, uint states = DEVICE_STATE_ACTIVE)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return ListDemoEndpoints(demo, flow, states);
+        }
+
         var outputs = new List<OutputInfo>();
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
@@ -137,6 +117,17 @@ internal static class AudioSessions
         return outputs;
     }
 
+    /// <summary>The capture demo's endpoints in one direction: the shown ones, or the hidden ones when asked for disabled endpoints.</summary>
+    private static List<OutputInfo> ListDemoEndpoints(DemoAudio demo, EDataFlow flow, uint states)
+    {
+        if (flow == EDataFlow.Capture)
+        {
+            return demo.ListRecording();
+        }
+
+        return states == DEVICE_STATE_DISABLED ? demo.ListDisabledOutputs() : demo.ListOutputs();
+    }
+
     /// <summary>
     /// The device instance id of the endpoint's audio adapter ("ROOT\MEDIA\0001"), without the "{1}."
     /// prefix Windows stores it with; null when the property is missing or not in that shape.
@@ -168,9 +159,17 @@ internal static class AudioSessions
     /// <summary>
     /// Open an endpoint's audio client, for the chat relay's streams. The caller releases it.
     /// </summary>
-    /// <returns>The client, or null when the endpoint is gone.</returns>
+    /// <returns>The client, or null when the endpoint is gone or the capture demo is on.</returns>
     public static IAudioClient? OpenClient(string endpointId)
     {
+        // The relay and test sounds stop short of this in the demo; this is the backstop, so nothing
+        // can ever open a real stream on the capture machine.
+        if (DemoHardware.On)
+        {
+            DemoHardware.RefuseRealAudio($"open an audio stream on {endpointId}");
+            return null;
+        }
+
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
         {
@@ -198,6 +197,11 @@ internal static class AudioSessions
     /// <summary>A device's own volume (0 to 1) and mute, or null when it can't be read.</summary>
     public static (float Volume, bool Muted)? DeviceVolume(string endpointId)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.DeviceVolume(endpointId);
+        }
+
         (float, bool)? result = null;
         WithEndpointVolume(endpointId, volume =>
         {
@@ -212,6 +216,12 @@ internal static class AudioSessions
     /// <summary>Set a device's own volume (0 to 1), as Windows' volume slider does.</summary>
     public static void SetDeviceVolume(string endpointId, float level)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            demo.SetDeviceVolume(endpointId, level);
+            return;
+        }
+
         var context = _eventContext;
         WithEndpointVolume(endpointId, volume => volume.SetMasterVolumeLevelScalar(Math.Clamp(level, 0f, 1f), ref context));
     }
@@ -219,6 +229,12 @@ internal static class AudioSessions
     /// <summary>Mute or unmute a device, as Windows' volume button does.</summary>
     public static void SetDeviceMute(string endpointId, bool muted)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            demo.SetDeviceMute(endpointId, muted);
+            return;
+        }
+
         var context = _eventContext;
         WithEndpointVolume(endpointId, volume => volume.SetMute(muted, ref context));
     }
@@ -226,6 +242,13 @@ internal static class AudioSessions
     /// <summary>Run an action with a device's volume control; nothing happens when the device is gone.</summary>
     private static void WithEndpointVolume(string endpointId, Action<IAudioEndpointVolume> action)
     {
+        // Its public callers use the capture demo's devices first; this only catches a new caller that doesn't.
+        if (DemoHardware.On)
+        {
+            DemoHardware.RefuseRealAudio($"open {endpointId}'s volume control");
+            return;
+        }
+
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
         {
@@ -274,6 +297,11 @@ internal static class AudioSessions
     /// <summary>The default endpoint in one direction for a role, or null.</summary>
     private static string? DefaultEndpointId(EDataFlow flow, int role)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.DefaultId(flow == EDataFlow.Capture, role);
+        }
+
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
         {
@@ -305,6 +333,12 @@ internal static class AudioSessions
     /// <param name="visit">Called once per session; the session is only valid during the call.</param>
     public static void ForEachSession(string endpointId, Action<IAppSession> visit)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            demo.ForEachSession(endpointId, visit);
+            return;
+        }
+
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
         {
@@ -335,6 +369,11 @@ internal static class AudioSessions
     /// </summary>
     public static bool AnyActiveSession(string endpointId)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.AnyActiveSession(endpointId);
+        }
+
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
         try
         {

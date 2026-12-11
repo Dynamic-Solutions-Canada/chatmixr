@@ -5,7 +5,7 @@
     <RootNamespace>ChatMixr.Mixing.Tests</RootNamespace>
   </PropertyGroup>
   <!-- The app's portable mixing rules, linked unchanged: the wheel report, the slider, the volume curve,
-       the chat app list, the device order and the volume bookkeeping. None of them touch Windows, so this runs on Linux. -->
+       the chat app list, the device order, the volume bookkeeping and the capture demo's fake devices. None of them touch Windows, so this runs on Linux. -->
   <ItemGroup>
     <Compile Include="../../ChatMixr/Models/MixLevels.cs" Link="Linked/MixLevels.cs" />
     <Compile Include="../../ChatMixr/Models/ChatApps.cs" Link="Linked/ChatApps.cs" />
@@ -25,5 +25,10 @@
     <Compile Include="../../ChatMixr/Models/WidgetProtocol.cs" Link="Linked/WidgetProtocol.cs" />
     <Compile Include="../../ChatMixr/Models/AppContainerSid.cs" Link="Linked/AppContainerSid.cs" />
     <Compile Include="../../ChatMixr/Models/DeviceOptions.cs" Link="Linked/DeviceOptions.cs" />
+    <Compile Include="../../ChatMixr/Models/OutputInfo.cs" Link="Linked/OutputInfo.cs" />
+    <Compile Include="../../ChatMixr/Models/IReceiver.cs" Link="Linked/IReceiver.cs" />
+    <Compile Include="../../ChatMixr/Models/DemoFixture.cs" Link="Linked/DemoFixture.cs" />
+    <Compile Include="../../ChatMixr/Models/DemoAudio.cs" Link="Linked/DemoAudio.cs" />
+    <Compile Include="../../ChatMixr/Models/DemoReceiver.cs" Link="Linked/DemoReceiver.cs" />
   </ItemGroup>
 </Project>

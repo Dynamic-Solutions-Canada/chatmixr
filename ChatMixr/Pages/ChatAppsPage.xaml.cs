@@ -2,6 +2,7 @@ using ChatMixr.Classes;
 using ChatMixr.Models;
 using ChatMixr.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using WinUIAppKit.Localization;
 
@@ -96,6 +97,7 @@ public sealed partial class ChatAppsPage : LivePage
                 UiText.Format("chat-apps.remove-name", ("app", name)),
                 UiText.Get("chat-apps.remove"),
                 () => Remove(program));
+            AutomationProperties.SetAutomationId(remove, "RemoveChatApp_" + program);
             AppsPanel.Children.Add(new CardRow(ChatGlyph, name, ProgramCaption(program)).WithAction(remove));
         }
     }
@@ -140,6 +142,7 @@ public sealed partial class ChatAppsPage : LivePage
             UiText.Format("chat-apps.add-name", ("app", name)),
             null,
             () => Add(program));
+        AutomationProperties.SetAutomationId(add, "AddChatApp_" + program);
         string caption = UiText.Format("chat-apps.suggestion-caption", ("why", why), ("program", ProgramCaption(program)));
         return new CardRow(ChatGlyph, name, caption).WithAction(add);
     }

@@ -6,12 +6,12 @@
     xmlns:l10n="using:WinUIAppKit.Localization">
     <ScrollViewer>
         <StackPanel Style="{StaticResource PageContentStyle}">
-            <TextBlock l10n:Localize.Text="nav.devices" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock l10n:Localize.Text="nav.devices" AutomationProperties.AutomationId="DevicesPageTitle" Style="{StaticResource PageTitleStyle}" />
 
             <TextBlock l10n:Localize.Text="devices.list" Style="{StaticResource FirstSectionHeaderStyle}" />
             <!-- One card per device (DeviceList); the cards are the surface, so no card around them -->
             <ContentPresenter x:Name="EmptyHost" />
-            <ListView x:Name="Devices">
+            <ListView x:Name="Devices" AutomationProperties.AutomationId="DeviceList">
                 <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
                             <Setter Property="Padding" Value="0" />
@@ -36,7 +36,7 @@
                 <StackPanel x:Name="HiddenPanel" />
             </StackPanel>
 
-            <TextBlock l10n:Localize.Text="devices.how" Style="{StaticResource SectionHeaderStyle}" />
+            <TextBlock l10n:Localize.Text="devices.how" AutomationProperties.AutomationId="HowItWorksHeader" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Spacing="8">
                     <TextBlock l10n:Localize.Text="devices.how-slider" TextWrapping="Wrap" />

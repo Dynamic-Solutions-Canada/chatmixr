@@ -1,6 +1,7 @@
 // Portable harness for the mixing rules: the wheel report as the receivers send it, the volume
 // curve, which apps count as chat, and how each app's volume is worked out from the wheel without
 // losing the volume the user chose for it. Exits non-zero on the first failure.
+using ChatMixr.Mixing.Tests;
 using ChatMixr.Models;
 
 // Ids for the switch scenarios: two headsets with their own mics, speakers and a TV with none, a desk
@@ -70,6 +71,10 @@ var scenarios = new List<(string Name, Action Body)>
     ("the Game Bar widget's state and commands survive the pipe, one line each", WidgetMessagesRoundTrip),
     ("the tray app drops widget commands that are malformed, oversize or name no device", WidgetRejectsBadCommands),
     ("a package's sandbox SID is worked out from its name the way Windows does", AppContainerSidMatchesWindows),
+    ("the committed capture demo fixture parses as the app reads it and shows the screenshots' devices", CaptureDemoScenarios.CommittedFixtureParses),
+    ("the capture demo's devices are real to the filters, and its receiver pairs with the headset by container", CaptureDemoScenarios.ReceiverPairsByContainer),
+    ("in the capture demo every change ChatMixr makes lands in the in-memory model only", CaptureDemoScenarios.WritesChangeOnlyTheModel),
+    ("a capture demo fixture with mistakes is refused", CaptureDemoScenarios.BadFixturesAreRefused),
 };
 
 foreach (var (name, body) in scenarios)

@@ -1,5 +1,6 @@
 using System.IO;
 using ChatMixr.Classes;
+using ChatMixr.Services;
 using Microsoft.UI.Xaml;
 using WinUIAppKit;
 using WinUIAppKit.Hosting;
@@ -40,7 +41,8 @@ public partial class App : Application
     /// <summary>
     /// The settings step of the launch. The single instance is claimed first, so a second launch asks
     /// the running copy to show itself and exits without touching the settings file (the store writes
-    /// the file it loads).
+    /// the file it loads). Then the capture demo is decided, once, before the host window creates the
+    /// mix engine that reads the devices (<see cref="DemoHardware"/>).
     /// </summary>
     private static void ClaimInstanceAndRestoreSettings()
     {
@@ -51,6 +53,7 @@ public partial class App : Application
 
         SettingsManager.Restore();
         UiText.Configure(typeof(App).Assembly, "ChatMixr.Localization.", AppLanguages.Supported, SettingsManager.Current.Language);
+        DemoHardware.Load(SettingsManager.DataFolderName);
     }
 
     private Window? _host;

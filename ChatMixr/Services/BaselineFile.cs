@@ -10,6 +10,11 @@ namespace ChatMixr.Services;
 /// baselines) in <c>volume-baselines.json</c> beside the settings, so a crash or a forced exit does not
 /// lose them. It is working state, not a setting: Reset settings leaves it alone, and a clean exit
 /// empties it once every app has been put back. An unreadable file is treated as empty.
+/// <para>
+/// While the capture demo is on (<see cref="DemoHardware"/>) the file is never read or written: the
+/// demo's apps are fake, and their volumes must neither overwrite nor delete the baselines a real run
+/// on the same machine left for its next start.
+/// </para>
 /// </summary>
 internal sealed class BaselineFile
 {
@@ -26,6 +31,11 @@ internal sealed class BaselineFile
     /// <summary>The saved baselines, or an empty set when there is no readable file.</summary>
     public Dictionary<string, float> Load()
     {
+        if (DemoHardware.On)
+        {
+            return new();
+        }
+
         try
         {
             if (!File.Exists(_path))
@@ -47,6 +57,12 @@ internal sealed class BaselineFile
     /// <summary>Write the baselines atomically, or delete the file when there are none. Never throws.</summary>
     public void Save(IReadOnlyDictionary<string, float> baselines)
     {
+        // Before the delete below too: an empty set would otherwise remove a real run's file.
+        if (DemoHardware.On)
+        {
+            return;
+        }
+
         try
         {
             if (baselines.Count == 0)

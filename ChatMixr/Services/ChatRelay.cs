@@ -81,6 +81,12 @@ internal sealed class ChatRelay : IDisposable
     /// <param name="gain">The chat level as a volume factor, 0 to 1.</param>
     public void Configure(string? listenId, string? targetId, float gain)
     {
+        if (DemoHardware.On)
+        {
+            RefuseInDemo(listenId, targetId);
+            return;
+        }
+
         var route = new Route(listenId, targetId, gain);
         if (route == _route)
         {
@@ -89,6 +95,23 @@ internal sealed class ChatRelay : IDisposable
 
         _route = route;
         _wake.Set();
+    }
+
+    /// <summary>The route last refused in the capture demo, so each refusal is logged once, not every pass.</summary>
+    private (string? Listen, string? Target) _refused;
+
+    /// <summary>
+    /// In the capture demo, voice chat is never relayed (the cable, if the fixture has one, is fake), and
+    /// the relay stays off. Logs each new route once; the relay thread never opens a stream.
+    /// </summary>
+    private void RefuseInDemo(string? listenId, string? targetId)
+    {
+        if (listenId != null && targetId != null && _refused != (listenId, targetId))
+        {
+            DemoHardware.RefuseRealAudio($"relay voice chat from {listenId} to {targetId}");
+        }
+
+        _refused = (listenId, targetId);
     }
 
     // ── Relay thread ────────────────────────────────────────────────────

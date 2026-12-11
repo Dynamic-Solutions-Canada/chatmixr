@@ -40,6 +40,12 @@ internal sealed class TestPlayer : IDisposable
     /// <param name="chatGain">The chat sound's volume, 0 to 1.</param>
     public void Configure(string? gameTarget, string? chatTarget, float gameGain, float chatGain)
     {
+        if (DemoHardware.On)
+        {
+            RefuseInDemo(gameTarget, chatTarget);
+            return;
+        }
+
         var plan = new Plan(gameTarget, chatTarget, gameGain, chatGain);
         if (plan == _plan)
         {
@@ -48,6 +54,23 @@ internal sealed class TestPlayer : IDisposable
 
         _plan = plan;
         _wake.Set();
+    }
+
+    /// <summary>The targets last refused in the capture demo, so each refusal is logged once, not every pass.</summary>
+    private (string? Game, string? Chat) _refused;
+
+    /// <summary>
+    /// In the capture demo, a test plays nothing (the devices are fake), but the engine still shows it
+    /// running. Logs each new request once; the player thread never opens a stream.
+    /// </summary>
+    private void RefuseInDemo(string? gameTarget, string? chatTarget)
+    {
+        if ((gameTarget != null || chatTarget != null) && _refused != (gameTarget, chatTarget))
+        {
+            DemoHardware.RefuseRealAudio($"play the test sounds on {gameTarget ?? chatTarget}");
+        }
+
+        _refused = (gameTarget, chatTarget);
     }
 
     private void Run()

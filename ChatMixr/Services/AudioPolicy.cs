@@ -8,6 +8,10 @@ namespace ChatMixr.Services;
 /// interface for either; the undocumented but long-stable IPolicyConfig the Sound control panel uses
 /// is the standard way (SoundSwitch and AudioDeviceCmdlets use it too), and it needs no administrator
 /// rights. Call it from the mix engine's audio thread.
+/// <para>
+/// While the capture demo is on (<see cref="DemoHardware"/>), every change goes to the demo's in-memory
+/// devices instead, so a capture never changes the sound settings of the PC it runs on.
+/// </para>
 /// </summary>
 internal static class AudioPolicy
 {
@@ -19,6 +23,11 @@ internal static class AudioPolicy
     /// </summary>
     public static bool SetRole(string endpointId, int role)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.SetDefault(endpointId, [role]);
+        }
+
         var policy = (IPolicyConfig)new PolicyConfigClient();
         try
         {
@@ -42,6 +51,11 @@ internal static class AudioPolicy
     /// </summary>
     public static bool Rename(string endpointId, string name)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.Rename(endpointId, name);
+        }
+
         var key = CoreAudio.PKEY_Device_DeviceDesc;
         IntPtr keyPointer = Marshal.AllocHGlobal(Marshal.SizeOf<CoreAudio.PROPERTYKEY>());
         IntPtr valuePointer = Marshal.AllocHGlobal(Marshal.SizeOf<CoreAudio.PROPVARIANT>());
@@ -75,6 +89,11 @@ internal static class AudioPolicy
     /// </summary>
     public static bool SetVisible(string endpointId, bool visible)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.SetVisible(endpointId, visible);
+        }
+
         var policy = (IPolicyConfig)new PolicyConfigClient();
         try
         {
@@ -109,6 +128,11 @@ internal static class AudioPolicy
 
     private static bool SetRoles(string endpointId, int[] roles)
     {
+        if (DemoHardware.Audio is { } demo)
+        {
+            return demo.SetDefault(endpointId, roles);
+        }
+
         var policy = (IPolicyConfig)new PolicyConfigClient();
         try
         {

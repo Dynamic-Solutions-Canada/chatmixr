@@ -24,8 +24,9 @@
 | Styles for rows, badges and notes built in code | `Styles/RowStyles.xaml`, `Classes/CardRow.cs`, `Classes/Pill.cs` |
 | The device test sounds | `Services/TestPlayer.cs`, `Models/TestSignal.cs` |
 | In-game voice chat's relay | `Services/ChatRelay.cs`; buffer, drift and cable pairing in `Models/RelayBuffer.cs`, `Models/RelaySilence.cs`, `Models/ChatDevicePairing.cs` |
-| Receivers: supported product ids, opening and reading the ChatMix interface | `Services/Receivers.cs`, `Services/HidInterop.cs` |
-| Playback devices and app volumes on them | `Services/AudioSessions.cs`, `Services/CoreAudio.cs` |
+| Receivers: supported product ids, opening and reading the ChatMix interface; what the engine needs of one | `Services/Receivers.cs`, `Services/HidInterop.cs`, `Models/IReceiver.cs` |
+| Capture demo: fake devices and receiver for the Store screenshots, only in builds signed with the shared development certificate; the switch, the fixture, the in-memory devices, the fake receiver | `Services/DemoHardware.cs`, `Models/DemoFixture.cs`, `Models/DemoAudio.cs`, `Models/DemoReceiver.cs`; how to use it in `store-assets/README.md` |
+| Playback devices and app volumes on them | `Services/AudioSessions.cs`, `Services/CoreAudio.cs`; the endpoint and session shapes in `Models/OutputInfo.cs` |
 | Apps' own volumes kept across a crash (`volume-baselines.json`) | `Services/BaselineFile.cs` |
 | Portable rules: never call Windows, so the Linux harness links them unchanged | `Models/*.cs` |
 | Settings (the kit's versioned store, with Reset) | `ViewModels/UserSettings.cs`, `Classes/SettingsManager.cs`, `Classes/SettingsMigrations.cs` |

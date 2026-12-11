@@ -60,6 +60,7 @@ public sealed partial class DevicesPage : LivePage
                 UiText.Format("device.show-name", ("device", device.Name)),
                 null,
                 () => DeviceActions.Show(device.Id));
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(show, "ShowDevice_" + device.Id);
 
             // A hidden device keeps its mix with no slider on screen, so its caption says where it is.
             var levels = device.Levels ?? new Models.MixLevels(100, 100);
