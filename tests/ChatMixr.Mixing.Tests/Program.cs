@@ -727,15 +727,17 @@ static void WidgetMessagesRoundTrip()
     var state = new WidgetState(
         "fr-FR",
         "Mixage sur 1 appareil",
-        [new WidgetDevice("{0.0.0.00000000}.{a}", "Casque \"Nova\"", "\uE7F6", true, true, -40, "On · 79%", false)],
-        new WidgetVoiceChat(true, "Voice chat", "Pick CABLE Input"),
+        [new WidgetDevice("{0.0.0.00000000}.{a}", "Casque \"Nova\"", "\uE7F6", true, true, -40, "On · 79%", false, "Arctis Nova 7X Gen 2")],
+        new WidgetVoiceChat(true, "Voice chat", "What it does.\n\nPick CABLE Input", "About Voice chat"),
         new WidgetLabels("Switch to", "In use", "Game", "Chat", "Set by the wheel"));
 
     string line = WidgetPipe.Encode(state);
     Check(!line.Contains('\n'), "a state is one line, so the reader can split on newlines");
     var back = WidgetPipe.DecodeState(line);
     Check(back is { Language: "fr-FR", Devices.Count: 1, VoiceChat.On: true }, "the state comes back whole");
+    Check(back!.VoiceChat == state.VoiceChat, "the voice chat switch's help survives, line breaks and all");
     Check(back!.Devices[0] == state.Devices[0] && back.Labels == state.Labels, "devices and labels survive, quotes and all");
+    Check(back.Devices[0].Adapter == "Arctis Nova 7X Gen 2", "the headset's own name reaches the widget, to tell two alike outputs apart");
     Check(WidgetPipe.DecodeState(WidgetPipe.Encode(state with { VoiceChat = null }))!.VoiceChat == null, "no cable means no voice chat switch");
 
     var slider = WidgetPipe.DecodeCommand(WidgetPipe.Encode(new WidgetCommand(WidgetCommand.Slider, "dev", -35)));

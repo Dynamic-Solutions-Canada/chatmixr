@@ -16,6 +16,11 @@ public sealed partial class App : Application
     // Held for the app's lifetime: Game Bar's link to the widget's window lives in this object.
     private XboxGameBarWidget? _widget;
 
+    // The open widget's page, so its connection can be closed even when the page itself never hears
+    // that it went away (seen: Game Bar opened the widget again in the same process with the earlier
+    // connection still held, until ChatMixr ran out of pipe instances).
+    private WidgetPage? _page;
+
     public App()
     {
         // Recorded, then handled once the widget is open: a crashing widget makes Windows end the whole
@@ -65,10 +70,14 @@ public sealed partial class App : Application
                 return;
             }
 
+            // A new widget replaces any earlier one in this process: let go of its connection first.
+            DropPage();
+
             var frame = new Frame();
             Window.Current.Content = frame;
             _widget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, frame);
             frame.Navigate(typeof(WidgetPage), _widget);
+            _page = frame.Content as WidgetPage;
             Window.Current.Closed += OnWindowClosed;
             Window.Current.Activate();
             WidgetLog.Info("widget opened");
@@ -104,9 +113,18 @@ public sealed partial class App : Application
         }
     }
 
-    /// <summary>Game Bar closed the widget: let go of it (the page drops its connection).</summary>
+    /// <summary>Close the current page's connection, if a page is open.</summary>
+    private void DropPage()
+    {
+        _page?.Disconnect();
+        _page = null;
+    }
+
+    /// <summary>Game Bar closed the widget: drop its connection and let go of it.</summary>
     private void OnWindowClosed(object sender, Windows.UI.Core.CoreWindowEventArgs e)
     {
+        WidgetLog.Info("widget closed");
+        DropPage();
         if (Window.Current.Content is Frame frame)
         {
             frame.Content = null;

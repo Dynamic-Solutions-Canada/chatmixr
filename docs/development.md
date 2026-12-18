@@ -120,7 +120,7 @@ It writes:
 | Each app's own volume on a headset | Windows' per-app volume settings | Kept; put back on a clean exit |
 | Start at sign-in | The package's startup task | Removed with the package |
 | "Our other apps" cache (`apps.json` and icons) | The package's `LocalState\PromotedApps\` | Removed with the package |
-| The Game Bar widget's copy of ChatMixr's language, so it starts in it | The package's local settings | Removed with the package |
+| The Game Bar widget's copy of ChatMixr's language, so it starts in it, and the height that last fitted in compact mode | The package's local settings | Removed with the package |
 | The Game Bar widget's log: errors and each step of opening (Game Bar itself shows only that it failed) | `widget.log` in the package's `LocalState` folder, started afresh past 256 KB | Removed with the package |
 
 Every install, including dev installs from `install:desktop`, is an MSIX package, so Windows redirects `%AppData%\ChatMixr\` into the package's own data folder and deletes it on uninstall. The About page's "Open logs folder" opens the real location. A copy run without a package writes to the real `%AppData%\ChatMixr\`, keeps the promo cache in `%LocalAppData%\TechnicallyReal\PromotedApps\` and, for start at sign-in, sets a `HKCU\...\CurrentVersion\Run` value; all three remain until removed by hand.

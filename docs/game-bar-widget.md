@@ -7,7 +7,7 @@ The widget (`ChatMixr.GameBar/`) runs sandboxed inside ChatMixr's own package an
 
 ## Transport
 
-- **A named pipe served by the tray app,** `ChatMixr.GameBar.<session id>` (`Models/WidgetProtocol.cs`, `Services/WidgetServer.cs`). One per Windows session, so two signed-in users never meet. At most 4 connections at once (Game Bar shows one; a reopen can briefly overlap).
+- **A named pipe served by the tray app,** `ChatMixr.GameBar.<session id>` (`Models/WidgetProtocol.cs`, `Services/WidgetServer.cs`). One per Windows session, so two signed-in users never meet. At most 4 connections at once (Game Bar shows one; a reopen can briefly overlap). With all 4 held, the tray app waits for one to close rather than asking Windows for another instance. The widget closes its connection when Game Bar closes it and before it opens again in the same process, so it never holds more than one.
 - **Why not an app service:** an app service is package-scoped by design, but hosting one from a full-trust WinUI 3 app needs its own activation path into the running tray app. The pipe gives the same boundary (below) with a connection the tray app already owns, and it was checked working from inside Game Bar's sandbox.
 
 ## Who can connect

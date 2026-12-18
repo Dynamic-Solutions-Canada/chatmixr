@@ -61,14 +61,24 @@ internal sealed class WidgetLink : IDisposable
                 device.HasWheel,
                 PositionOf(device),
                 CaptionOf(device),
-                CanSwitch(device)))
+                CanSwitch(device),
+                device.AdapterName))
             .ToList();
 
         WidgetVoiceChat? voiceChat = null;
         if (snapshot.CableName is { } cable)
         {
+            // The popup's help text, then (while on) the device to pick, which the popup shows under the
+            // switch: in the widget both sit behind the help icon, to keep the switch compact.
             bool on = SettingsManager.Current.InGameVoiceChat;
-            voiceChat = new WidgetVoiceChat(on, UiText.Get("in-game-chat.label"), on ? MixVisuals.VirtualChatInstruction(cable) : "");
+            string label = UiText.Get("in-game-chat.label");
+            string help = UiText.Get("in-game-chat.help");
+            if (on)
+            {
+                help += "\n\n" + MixVisuals.VirtualChatInstruction(cable);
+            }
+
+            voiceChat = new WidgetVoiceChat(on, label, help, UiText.Format("switch.help-name", ("label", label)));
         }
 
         var labels = new WidgetLabels(

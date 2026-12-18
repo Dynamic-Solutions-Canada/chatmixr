@@ -107,12 +107,12 @@
                 <ActivateAfterInstall>false</ActivateAfterInstall>
                 <Window>
                   <Size>
-                    <Height>360</Height>
-                    <Width>340</Width>
+                    <Height>580</Height>
+                    <Width>464</Width>
                     <MinHeight>200</MinHeight>
                     <MinWidth>280</MinWidth>
-                    <MaxHeight>720</MaxHeight>
-                    <MaxWidth>480</MaxWidth>
+                    <MaxHeight>900</MaxHeight>
+                    <MaxWidth>900</MaxWidth>
                   </Size>
                   <ResizeSupported>
                     <Horizontal>true</Horizontal>

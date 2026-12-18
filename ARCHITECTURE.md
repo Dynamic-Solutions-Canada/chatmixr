@@ -35,7 +35,7 @@
 | Third-party notices | Written into every package by the kit's packaging (`npm run notices` previews them); nothing is committed |
 | App icon and MSIX images | `assets/brand/` masters and `icons.json`; `npm run icons` (devkit) writes `ChatMixrMSIX/Images/`, the Game Bar widget's `ChatMixrMSIX/GameBarIcons/`, the `.ico` and `assets/generated/` (committed output) |
 | "Our other apps" page | `external/promo` submodule, imported in the csproj |
-| Xbox Game Bar widget: a UWP app (Game Bar hosts only UWP views), the package's second `<Application>`; activation, the page, its device rows, the pipe client, its own few words | `ChatMixr.GameBar/` (code and XAML in `GameBar/`) |
+| Xbox Game Bar widget: a UWP app (Game Bar hosts only UWP views), the package's second `<Application>`; activation, the page, its device rows, its compact-mode sizing, the pipe client, its own few words | `ChatMixr.GameBar/` (code and XAML in `GameBar/`) |
 | Home Assistant control: the entities, what they show and what their commands do; the output device options | `Classes/HomeAssistantLink.cs` (domain policy), `Models/DeviceOptions.cs`; the connection, pairing and Settings row are the kit's (`WinUIAppKit.EspHome`, `HomeAssistantSetting`) |
 | The widget's pipe: messages and framing (shared, linked into the widget); serving it from the tray app; what it shows and what its commands do | `Models/WidgetProtocol.cs`, `Models/AppContainerSid.cs` (the package SID the pipe allows), `Services/WidgetServer.cs`, `Classes/WidgetLink.cs` |
 

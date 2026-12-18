@@ -32,6 +32,11 @@ internal sealed class WidgetServer : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Client> _clients = [];
     private readonly Lock _gate = new();
+
+    // One per pipe instance: taken before an instance is created, given back when it closes. Asking
+    // Windows for a fifth instance only fails (ERROR_PIPE_BUSY), so with every one in use the accept
+    // loop waits here for a widget to go instead.
+    private readonly SemaphoreSlim _slots = new(MaxClients, MaxClients);
     private string? _latest;
 
     /// <summary>Raised on the UI thread for each command a widget sends.</summary>
@@ -117,8 +122,16 @@ internal sealed class WidgetServer : IDisposable
     /// <summary>Wait for widgets, one pipe instance at a time, until stopped.</summary>
     private async Task AcceptLoopAsync(string name, string security, CancellationToken stop)
     {
+        // A failure that keeps repeating (the name held by another process) is logged once, then again
+        // only after the pipe has opened in between, so it can't fill the log.
+        bool failing = false;
         while (!stop.IsCancellationRequested)
         {
+            if (!await TakeSlotAsync(stop))
+            {
+                return;
+            }
+
             // With no widget connected this is the only instance, so it is created as the first one:
             // that fails if another process already holds the name, instead of sharing it.
             bool first;
@@ -134,10 +147,22 @@ internal sealed class WidgetServer : IDisposable
             }
             catch (Win32Exception ex)
             {
-                // All instances busy, or the name is held by something else: try again shortly.
-                Logger.Warn(ex, "Game Bar widget: could not open the pipe; retrying");
+                // Most likely the name is held by something else: try again shortly.
+                _slots.Release();
+                if (!failing)
+                {
+                    Logger.Warn(ex, "Game Bar widget: could not open the pipe; retrying every 5 seconds");
+                    failing = true;
+                }
+
                 await DelayAsync(TimeSpan.FromSeconds(5), stop);
                 continue;
+            }
+
+            if (failing)
+            {
+                Logger.Info("Game Bar widget: the pipe is open again");
+                failing = false;
             }
 
             try
@@ -147,6 +172,7 @@ internal sealed class WidgetServer : IDisposable
             catch (Exception ex) when (ex is OperationCanceledException or IOException)
             {
                 await pipe.DisposeAsync();
+                _slots.Release();
                 continue;
             }
 
@@ -201,7 +227,31 @@ internal sealed class WidgetServer : IDisposable
         }
 
         client.Dispose();
+        _slots.Release();
         Logger.Info("Game Bar widget disconnected");
+    }
+
+    /// <summary>
+    /// Take a free pipe instance, waiting while every one is held by a connected widget (noted once in
+    /// the log, since only a widget that never lets go should hold them all).
+    /// </summary>
+    /// <returns>False when stopped while waiting.</returns>
+    private async Task<bool> TakeSlotAsync(CancellationToken stop)
+    {
+        if (!_slots.Wait(0))
+        {
+            Logger.Warn("Game Bar widget: all {Count} connections are in use; waiting for one to close", MaxClients);
+            try
+            {
+                await _slots.WaitAsync(stop);
+            }
+            catch (OperationCanceledException)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Wait, ending early (without throwing) when stopped.</summary>

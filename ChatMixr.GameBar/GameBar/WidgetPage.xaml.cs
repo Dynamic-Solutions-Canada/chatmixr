@@ -28,26 +28,40 @@ public sealed partial class WidgetPage : Page
     private bool _opening;
     private bool _updatingVoiceChat;
 
+    private CompactSizer? _sizer;
+
     public WidgetPage()
     {
         InitializeComponent();
         ShowConnection();
         DeviceScroller.RegisterPropertyChangedCallback(ScrollViewer.ScrollableHeightProperty, (_, _) => FitScrollBar());
 
-        // Game Bar closed the widget (its content is cleared): drop the connection.
-        Unloaded += (_, _) =>
-        {
-            _client?.Dispose();
-            _client = null;
-        };
+        // Game Bar closed the widget (its content is cleared): drop the connection. Not the only way
+        // out: the app also calls Disconnect, since this was seen not to fire on every close.
+        Unloaded += (_, _) => Disconnect();
     }
 
-    /// <summary>Game Bar's widget arrives as the navigation parameter: follow its theme, and connect.</summary>
+    /// <summary>
+    /// Close the connection to ChatMixr and stop reconnecting. The app calls this when Game Bar closes
+    /// the widget and before it opens a new one, so the widget never holds more than one connection
+    /// (each held connection takes one of ChatMixr's few pipe instances). Safe to call more than once,
+    /// and from any thread.
+    /// </summary>
+    public void Disconnect()
+    {
+        Interlocked.Exchange(ref _client, null)?.Dispose();
+    }
+
+    /// <summary>
+    /// Game Bar's widget arrives as the navigation parameter: follow its theme, size it in compact
+    /// mode, and connect.
+    /// </summary>
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _widget = e.Parameter as XboxGameBarWidget;
         if (_widget != null)
         {
+            _sizer = new CompactSizer(_widget, this, Root, () => _connected && _state != null);
             _widget.RequestedThemeChanged += (_, _) => _ = Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, ApplyTheme);
             ApplyTheme();
         }
@@ -96,6 +110,19 @@ public sealed partial class WidgetPage : Page
     }
 
     /// <summary>
+    /// The styles in WidgetPage.xaml that rows are built with, taken from the elements that carry them:
+    /// a cast from the page's resource dictionary fails in the Native AOT build (InvalidCastException).
+    /// </summary>
+    private DeviceRowStyles RowStyles() => new(
+        CardCarrier.Style,
+        IndicatorCarrier.Style,
+        IndicatorCurrentCarrier.Style,
+        IconCarrier.Style,
+        IconCurrentCarrier.Style,
+        StatusText.Style,
+        TertiaryCarrier.Style);
+
+    /// <summary>
     /// Update the rows in place when the same devices are listed in the same order, so a drag isn't
     /// interrupted; otherwise rebuild them.
     /// </summary>
@@ -109,9 +136,7 @@ public sealed partial class WidgetPage : Page
             DeviceRows.Children.Clear();
             foreach (var _ in state.Devices)
             {
-                // StatusText already carries the secondary style; a cast from the page's resource
-                // dictionary fails in the Native AOT build (InvalidCastException).
-                var row = new DeviceRow(Send, StatusText.Style);
+                var row = new DeviceRow(Send, RowStyles());
                 _rows.Add(row);
                 DeviceRows.Children.Add(row.View);
             }
@@ -146,8 +171,9 @@ public sealed partial class WidgetPage : Page
         VoiceChatSwitch.Header = voiceChat.Label;
         VoiceChatSwitch.IsOn = voiceChat.On;
         _updatingVoiceChat = false;
-        VoiceChatCaption.Text = voiceChat.Caption;
-        VoiceChatCaption.Visibility = voiceChat.Caption.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        VoiceChatHelpText.Text = voiceChat.Help;
+        ToolTipService.SetToolTip(VoiceChatHelp, voiceChat.Help);
+        Windows.UI.Xaml.Automation.AutomationProperties.SetName(VoiceChatHelp, voiceChat.HelpName);
     }
 
     /// <summary>Connected: the mix. Not connected: say ChatMixr isn't running (or is starting) and offer to open it.</summary>
@@ -165,6 +191,9 @@ public sealed partial class WidgetPage : Page
         DisconnectedText.Text = WidgetText.Get(_opening ? "widget.connecting" : "widget.not-running");
         OpenButton.Content = WidgetText.Get("menu.open");
         OpenButton.Visibility = _opening ? Visibility.Collapsed : Visibility.Visible;
+
+        // What shows changed, so the compact height may too.
+        _sizer?.ContentChanged();
     }
 
     private void Send(WidgetCommand command) => _ = _client?.SendAsync(command);

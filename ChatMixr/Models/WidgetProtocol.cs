@@ -17,20 +17,22 @@ public sealed record WidgetState(string Language, string Status, IReadOnlyList<W
 
 /// <summary>One device as the widget shows it.</summary>
 /// <param name="Id">Windows' endpoint id, sent back in commands.</param>
-/// <param name="Name">The name to show.</param>
+/// <param name="Name">The endpoint's own name to show, for example "Headphones".</param>
 /// <param name="Glyph">Its Segoe Fluent Icons glyph.</param>
 /// <param name="InUse">True for the device Windows sends games and media to.</param>
 /// <param name="HasWheel">True when a headset's ChatMix wheel sets its mix, so its slider can't be dragged.</param>
 /// <param name="Position">Its slider, <see cref="SliderMix.Min"/> to <see cref="SliderMix.Max"/>; 0 for a wheel not yet read.</param>
 /// <param name="Caption">The line under its name (headset state, what it plays), possibly empty.</param>
 /// <param name="CanSwitch">True when Switch to is offered: not the device in use, and not a headset that is off.</param>
-public sealed record WidgetDevice(string Id, string Name, string Glyph, bool InUse, bool HasWheel, int Position, string Caption, bool CanSwitch);
+/// <param name="Adapter">The device it belongs to, shown under the name as the popup does ("Arctis Nova 7X Gen 2"), so two headsets whose outputs share a name can be told apart; empty when unknown.</param>
+public sealed record WidgetDevice(string Id, string Name, string Glyph, bool InUse, bool HasWheel, int Position, string Caption, bool CanSwitch, string Adapter);
 
 /// <summary>The in-game voice chat switch.</summary>
 /// <param name="On">True while voice chat goes through the cable.</param>
 /// <param name="Label">The switch's name.</param>
-/// <param name="Caption">The line under it, naming the device to pick in games.</param>
-public sealed record WidgetVoiceChat(bool On, string Label, string Caption);
+/// <param name="Help">What the switch does and, while it is on, the device to pick in games: shown from the help icon beside it, as the popup's switch shows its help.</param>
+/// <param name="HelpName">The help icon's accessible name ("About ...").</param>
+public sealed record WidgetVoiceChat(bool On, string Label, string Help, string HelpName);
 
 /// <summary>The fixed words the widget shows while connected.</summary>
 public sealed record WidgetLabels(string SwitchTo, string InUse, string Game, string Chat, string WheelSets);
