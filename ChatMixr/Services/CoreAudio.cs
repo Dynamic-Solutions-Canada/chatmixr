@@ -11,6 +11,8 @@ internal static class CoreAudio
 {
     public const uint DEVICE_STATE_ACTIVE = 1;
     public const uint DEVICE_STATE_DISABLED = 2;
+    public const uint DEVICE_STATE_NOTPRESENT = 4;
+    public const uint DEVICE_STATE_UNPLUGGED = 8;
     public const int STGM_READ = 0;
     public const int CLSCTX_ALL = 23;
     public const ushort VT_LPWSTR = 31;

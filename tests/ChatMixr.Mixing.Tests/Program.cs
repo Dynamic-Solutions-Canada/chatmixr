@@ -3,6 +3,7 @@
 // losing the volume the user chose for it. Exits non-zero on the first failure.
 using ChatMixr.Mixing.Tests;
 using ChatMixr.Models;
+using static ChatMixr.Mixing.Tests.Checks;
 
 // Ids for the switch scenarios: two headsets with their own mics, speakers and a TV with none, a desk
 // microphone, and onboard headphones whose paired mic is the PC's own mic jack.
@@ -68,6 +69,9 @@ var scenarios = new List<(string Name, Action Body)>
     ("a baseline saved by a run that crashed wins over the scaled volume found at start", SavedBaselineWins),
     ("a new session of a known program starts from its existing baseline", SecondSessionSharesBaseline),
     ("after restoring, only restored baselines are forgotten; a closed app's baseline is kept", ForgetRestored),
+    ("each baseline set or dropped is reported with its reason, for the log", CableAndBaselineScenarios.BaselineChangesAreReported),
+    ("a cable installed but failing to start is broken; an uninstalled one or a real device is not", CableAndBaselineScenarios.BrokenCableIsFound),
+    ("a broken cable shows only after two scans in a row and clears at once", CableAndBaselineScenarios.CableFaultIsHeldBriefly),
     ("the Game Bar widget's state and commands survive the pipe, one line each", WidgetMessagesRoundTrip),
     ("the tray app drops widget commands that are malformed, oversize or name no device", WidgetRejectsBadCommands),
     ("a package's sandbox SID is worked out from its name the way Windows does", AppContainerSidMatchesWindows),
@@ -767,16 +771,6 @@ static MixLevels? Wheel(byte[] report) => ReceiverReport.Parse(report) is Receiv
 static string Key(string program) => SessionVolumeTracker.BaselineKey("{0.0.0.00000000}.{headphones}", program);
 
 static byte[] Bytes(string hex) => hex.Split('-').Select(b => Convert.ToByte(b, 16)).ToArray();
-
-static bool Near(float? value, float expected) => value is float v && Math.Abs(v - expected) < 0.001f;
-
-static void Check(bool condition, string what)
-{
-    if (!condition)
-    {
-        throw new Exception(what);
-    }
-}
 
 static void AppContainerSidMatchesWindows()
 {

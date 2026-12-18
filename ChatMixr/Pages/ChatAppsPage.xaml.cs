@@ -43,6 +43,7 @@ public sealed partial class ChatAppsPage : LivePage
         MainWindow.Engine.Changed += RefreshSuggested;
         MainWindow.Engine.Changed += RefreshChatDevice;
         DeviceActions.InGameVoiceChatChanged += RefreshChatDevice;
+        CableRepair.Changed += RefreshChatDevice;
         UiText.Changed += RefreshAll;
         RefreshAll();
         _ = LoadInstalledAppsAsync();
@@ -53,6 +54,7 @@ public sealed partial class ChatAppsPage : LivePage
         MainWindow.Engine.Changed -= RefreshSuggested;
         MainWindow.Engine.Changed -= RefreshChatDevice;
         DeviceActions.InGameVoiceChatChanged -= RefreshChatDevice;
+        CableRepair.Changed -= RefreshChatDevice;
         UiText.Changed -= RefreshAll;
     }
 
@@ -227,8 +229,13 @@ public sealed partial class ChatAppsPage : LivePage
     {
         var snapshot = MainWindow.Engine.Snapshot;
         bool cable = snapshot.CableName != null;
-        CableSteps.Visibility = cable ? Visibility.Collapsed : Visibility.Visible;
-        CableReady.Visibility = cable ? Visibility.Visible : Visibility.Collapsed;
+
+        // A cable whose driver won't start: what is wrong and how to fix it, with the switch kept so
+        // in-game voice chat can be turned off meanwhile. Not the set-up steps: it is installed.
+        bool broken = snapshot.CableFault != null;
+        CableFaultHost.Content = CableWarning.Create(snapshot, openChatApps: null);
+        CableSteps.Visibility = cable || broken ? Visibility.Collapsed : Visibility.Visible;
+        CableReady.Visibility = cable || broken ? Visibility.Visible : Visibility.Collapsed;
         // While the virtual chat device is on, the one thing to do is pick it in games and chat apps,
         // and the chat app list no longer applies, so it is hidden.
         bool virtualChat = cable && SettingsManager.Current.InGameVoiceChat;

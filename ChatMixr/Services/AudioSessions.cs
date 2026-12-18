@@ -45,6 +45,25 @@ internal static class AudioSessions
     /// </summary>
     public static List<OutputInfo> ListDisabledOutputs() => ListEndpoints(EDataFlow.Render, DEVICE_STATE_DISABLED);
 
+    /// <summary>
+    /// Every possible cable endpoint Windows still lists but that isn't there now (its driver didn't
+    /// start, or it is disabled), with its adapter's problem code, so a broken cable can be told from a
+    /// missing one (<see cref="CableHealth"/>). The capture demo has none.
+    /// </summary>
+    public static List<AbsentEndpoint> ListAbsentOutputs()
+    {
+        if (DemoHardware.Audio != null)
+        {
+            return [];
+        }
+
+        // Only possible cables get the device-tree lookup: this runs on every scan, on every PC.
+        return ListEndpoints(EDataFlow.Render, DEVICE_STATE_NOTPRESENT | DEVICE_STATE_UNPLUGGED)
+            .Where(o => CableHealth.IsCandidate(o.ForPairing))
+            .Select(o => new AbsentEndpoint(o.ForPairing, DeviceNodes.ProblemOf(o.AdapterDevice!)))
+            .ToList();
+    }
+
     /// <summary>Every active recording endpoint, for <see cref="ListenSideOf"/>.</summary>
     public static List<OutputInfo> ListRecording() => ListEndpoints(EDataFlow.Capture);
 

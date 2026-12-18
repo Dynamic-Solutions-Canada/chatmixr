@@ -43,7 +43,7 @@ public sealed partial class DevicesPage : LivePage
             : DeviceList.Visible(snapshot).Count == 0 ? UiText.Get("devices.all-hidden") : null;
         EmptyHost.Content = empty != null ? EmptyState.Create(empty) : null;
 
-        SonarHost.Content = snapshot.SonarRunning && snapshot.Devices.Any(d => d.HasWheel)
+        SonarHost.Content = MixVisuals.SonarConflict(snapshot)
             ? EmptyState.Create(UiText.Get("sonar.warning"))
             : null;
     }

@@ -51,6 +51,18 @@ internal static class MixVisuals
     public static bool IsBalancing(OutputDevice device) =>
         device.Levels is MixLevels levels && (levels.Game < 100 || levels.Chat < 100);
 
+    /// <summary>True while SteelSeries Sonar runs with a wheel headset connected: it takes the apps' audio away from the headset.</summary>
+    public static bool SonarConflict(MixSnapshot snapshot) =>
+        snapshot.SonarRunning && snapshot.Devices.Any(d => d.HasWheel);
+
+    /// <summary>
+    /// True while in-game voice chat is on but Windows can't start the cable's driver, so voice chat
+    /// has nowhere to go. Only then is it a problem worth the tray dot: with the switch off, nothing
+    /// relies on the cable.
+    /// </summary>
+    public static bool CableBroken(MixSnapshot snapshot) =>
+        snapshot.CableFault != null && SettingsManager.Current.InGameVoiceChat;
+
     /// <summary>One line summing up the whole mix, for the tray tooltip and the popup footer.</summary>
     public static string StatusLine(MixSnapshot snapshot)
     {
@@ -59,9 +71,14 @@ internal static class MixVisuals
             return UiText.Get("status.looking");
         }
 
-        if (snapshot.SonarRunning && snapshot.Devices.Any(d => d.HasWheel))
+        if (SonarConflict(snapshot))
         {
             return UiText.Get("status.sonar");
+        }
+
+        if (CableBroken(snapshot))
+        {
+            return UiText.Get("status.cable-broken");
         }
 
         if (snapshot.Devices.Count == 0)

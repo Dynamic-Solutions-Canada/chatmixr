@@ -128,6 +128,9 @@ public sealed class MixEngine : IDisposable
     private readonly ChatRelay _relay = new();
     private readonly TestPlayer _test = new();
     private bool _separateChat;
+
+    /// <summary>A cable whose driver Windows couldn't start, held for a couple of scans before it shows.</summary>
+    private readonly CableFaultWatch _cableFault = new();
     private OutputInfo? _cable;
     private OutputInfo? _cableListenSide;
     private string? _testDeviceId;
@@ -487,6 +490,29 @@ public sealed class MixEngine : IDisposable
     /// <summary>The separate headset whose own microphone a recording device is, or null (<see cref="DefaultRoles.SeparateHeadsetOf"/>).</summary>
     private string? HeadsetOfMicrophone(string recordingId) => DefaultRoles.SeparateHeadsetOf(recordingId, MicrophonePairs());
 
+    /// <summary>
+    /// Look for a cable whose driver Windows couldn't start, and log when that starts or ends. Only
+    /// read on scans, so the absent endpoints and the device tree are read every few seconds, not every pass.
+    /// </summary>
+    private void WatchCableHealth()
+    {
+        bool working = _cable != null && _cableListenSide != null;
+        var found = CableHealth.Find(working, working ? [] : AudioSessions.ListAbsentOutputs());
+        if (!_cableFault.Update(found))
+        {
+            return;
+        }
+
+        if (_cableFault.Current is { } fault)
+        {
+            Logger.Warn("The virtual cable is installed but Windows can't start it: {Adapter}, problem code {Code}", fault.AdapterDevice, fault.ProblemCode);
+        }
+        else
+        {
+            Logger.Info("The virtual cable's driver problem is no longer reported");
+        }
+    }
+
     /// <summary>True while in-game voice chat has Windows' communications default on the cable.</summary>
     private bool CableHoldsCalls => _separateChat && _cable != null && _cableListenSide != null;
 
@@ -594,6 +620,7 @@ public sealed class MixEngine : IDisposable
             .FirstOrDefault();
         _cableListenSide = _cable != null ? AudioSessions.ListenSideOf(_cable, recording) : null;
         _recording = recording;
+        WatchCableHealth();
         if (_renameCable)
         {
             NameCable();
@@ -1140,9 +1167,10 @@ public sealed class MixEngine : IDisposable
                 return;
             }
 
-            // With the virtual chat device on, voice chat arrives through the cable, so everything playing
-            // straight on a device is game sound and the chat app list doesn't apply.
-            bool isChat = !_separateChat && ChatApps.IsChat(program, _chatApps);
+            // While the cable carries voice chat, everything playing straight on a device is game sound and
+            // the chat app list doesn't apply. The setting alone isn't enough: with the cable missing or
+            // broken nothing reaches it, so chat apps play straight on the device and stay chat.
+            bool isChat = !CableHoldsCalls && ChatApps.IsChat(program, _chatApps);
             float factor = known.FactorFor(isChat);
             string key = SessionVolumeTracker.BaselineKey(outputId, program);
             if (_tracker.Decide(session.SessionId, key, session.Volume, factor) is float volume)
@@ -1152,14 +1180,36 @@ public sealed class MixEngine : IDisposable
         });
     }
 
+    /// <summary>
+    /// Log every baseline the tracker set or dropped, then save the file if any changed. Each line
+    /// says why, with the level read, the level ChatMixr last set and the factor, so a scaled level
+    /// that becomes a baseline can be traced.
+    /// </summary>
     private void SaveBaselinesIfChanged()
     {
+        foreach (var change in _tracker.TakeChanges())
+        {
+            Logger.Info(
+                "Baseline {Key}: {Old} -> {New} ({Reason}; read {Current}, last set {LastSet}, factor {Factor})",
+                change.Key,
+                Percent(change.Old),
+                Percent(change.New),
+                change.Reason,
+                Percent(change.Current),
+                Percent(change.LastSet),
+                change.Factor?.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) ?? "none");
+        }
+
         if (_tracker.BaselinesChanged)
         {
             _tracker.BaselinesChanged = false;
             _baselineFile.Save(_tracker.Baselines);
         }
     }
+
+    /// <summary>A 0 to 1 level as a whole percentage for the log, or "none".</summary>
+    private static string Percent(float? level) =>
+        level is float value ? Math.Round(value * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%" : "none";
 
     /// <summary>
     /// Put every app on every device back to its own volume, and forget only those baselines; the
@@ -1168,6 +1218,7 @@ public sealed class MixEngine : IDisposable
     private void RestoreAll()
     {
         int restored = 0;
+        var sessionsPerKey = new Dictionary<string, int>();
         foreach (string outputId in _devices.Keys)
         {
             AudioSessions.ForEachSession(outputId, session =>
@@ -1177,8 +1228,16 @@ public sealed class MixEngine : IDisposable
                 {
                     session.Volume = baseline;
                     restored++;
+                    sessionsPerKey[key] = sessionsPerKey.GetValueOrDefault(key) + 1;
                 }
             });
+        }
+
+        // One program can have several sessions on a device; its baseline is forgotten once any of
+        // them is put back, so the count shows whether others were left for the next pass to read.
+        foreach (var (key, count) in sessionsPerKey.Where(pair => pair.Value > 1))
+        {
+            Logger.Info("Put back {Count} sessions of {Key}", count, key);
         }
 
         _tracker.ForgetRestored();
@@ -1314,7 +1373,7 @@ public sealed class MixEngine : IDisposable
                 MicrophoneOf(d.Info.Id) != null,
                 MicrophoneOf(d.Info.Id) is { } microphone && SameId(microphone, _defaults.Microphone)))
             .ToList();
-        var snapshot = new MixSnapshot(devices, _sonarRunning, _hasScanned, _playing.ToList(), _cable?.Name, _relay.State, _testDeviceId, _microphoneFix, ReadVolume());
+        var snapshot = new MixSnapshot(devices, _sonarRunning, _hasScanned, _playing.ToList(), _cable?.Name, _relay.State, _testDeviceId, _microphoneFix, ReadVolume(), _cableFault.Current);
 
         _ui.TryEnqueue(() =>
         {

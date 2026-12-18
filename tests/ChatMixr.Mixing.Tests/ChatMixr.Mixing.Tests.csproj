@@ -15,6 +15,7 @@
     <Compile Include="../../ChatMixr/Models/RelayBuffer.cs" Link="Linked/RelayBuffer.cs" />
     <Compile Include="../../ChatMixr/Models/RelaySilence.cs" Link="Linked/RelaySilence.cs" />
     <Compile Include="../../ChatMixr/Models/ChatDevicePairing.cs" Link="Linked/ChatDevicePairing.cs" />
+    <Compile Include="../../ChatMixr/Models/CableHealth.cs" Link="Linked/CableHealth.cs" />
     <Compile Include="../../ChatMixr/Models/TestSignal.cs" Link="Linked/TestSignal.cs" />
     <Compile Include="../../ChatMixr/Models/ReceiverReport.cs" Link="Linked/ReceiverReport.cs" />
     <Compile Include="../../ChatMixr/Models/Shortcut.cs" Link="Linked/Shortcut.cs" />

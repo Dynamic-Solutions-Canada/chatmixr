@@ -137,6 +137,7 @@ public sealed partial class MainWindow : Window
         _tray.DisplayChanged += () => _osd?.Reposition();
 
         Engine.Changed += UpdateTrayIcon;
+        DeviceActions.InGameVoiceChatChanged += UpdateTrayIcon;   // a broken cable's dot shows only while it is on
         Engine.Changed += RememberHeardPrograms;
         Engine.CableRenamed += RememberCableName;
         Engine.CallsDeviceChanged += id =>
@@ -155,6 +156,7 @@ public sealed partial class MainWindow : Window
             }
         };
         Engine.Changed += () => ChatDeviceSetup.OnSnapshotChanged(Engine.Snapshot);
+        Engine.Changed += () => CableRepair.OnSnapshotChanged(Engine.Snapshot);
         AppTheme.Changed += UpdateTrayIcon;
         UiText.Changed += UpdateTrayIcon;   // tooltip wording
         // The shared "Our other apps" page has its own strings; point it at our language choice.

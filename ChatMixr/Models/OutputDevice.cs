@@ -91,6 +91,7 @@ public sealed record MicrophoneChoice(string? Id, string? Name);
 /// Set while the cable's recording side is Windows' default microphone (nobody would be heard): the
 /// real microphone to switch to, or a choice with no id when there is none.
 /// </param>
+/// <param name="CableFault">Set while a cable is installed but Windows can't start its driver; null otherwise.</param>
 public sealed record MixSnapshot(
     IReadOnlyList<OutputDevice> Devices,
     bool SonarRunning,
@@ -100,7 +101,8 @@ public sealed record MixSnapshot(
     RelayState Relay,
     string? TestingDeviceId,
     MicrophoneChoice? MicrophoneFix,
-    DeviceVolume? Volume)
+    DeviceVolume? Volume,
+    CableFault? CableFault = null)
 {
     /// <summary>The state before the engine has looked at anything.</summary>
     public static MixSnapshot Initial { get; } = new([], false, false, [], null, RelayState.Off, null, null, null);
@@ -116,7 +118,8 @@ public sealed record MixSnapshot(
         && Relay == other.Relay
         && TestingDeviceId == other.TestingDeviceId
         && MicrophoneFix == other.MicrophoneFix
-        && Volume == other.Volume;
+        && Volume == other.Volume
+        && CableFault == other.CableFault;
 }
 
 /// <summary>

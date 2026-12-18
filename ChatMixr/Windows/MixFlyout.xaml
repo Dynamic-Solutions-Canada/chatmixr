@@ -30,13 +30,15 @@
             </ListView.ItemContainerStyle>
         </ListView>
 
-        <!-- The volume row, then warnings, each only when it applies: the relay failing, the cable as the default
-             microphone, and Sonar taking the apps' audio. Always outside the Options section, so never hidden -->
+        <!-- The volume row, then warnings, each only when it applies: the relay failing, the cable's driver
+             not starting, the cable as the default microphone, and Sonar taking the apps' audio. Always outside
+             the Options section, so never hidden -->
         <StackPanel Grid.Row="2" Padding="18,0,14,0">
             <!-- The device in use's own volume, as Windows' volume control sets it: mute button, slider, level -->
             <!-- Only when the relay can't play the cable -->
             <TextBlock x:Name="InGameChatProblem" l10n:Localize.Text="chat-device.status-failed" Style="{StaticResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" />
+            <ContentPresenter x:Name="CableFaultHost" Margin="0,0,0,10" Visibility="Collapsed" />
             <ContentPresenter x:Name="MicrophoneHost" Margin="0,0,0,10" />
             <StackPanel x:Name="SonarPanel" Padding="0,0,0,10" Visibility="Collapsed" />
         </StackPanel>

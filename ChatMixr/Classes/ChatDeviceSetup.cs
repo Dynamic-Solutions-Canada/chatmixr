@@ -44,7 +44,7 @@ internal static class ChatDeviceSetup
             return;
         }
 
-        Logger.Info("Restarting Windows to finish installing VB-Cable");
+        Logger.Info("Restarting Windows for VB-Cable (setup or repair)");
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("shutdown.exe", "/r /t 0")
         {
             UseShellExecute = false,

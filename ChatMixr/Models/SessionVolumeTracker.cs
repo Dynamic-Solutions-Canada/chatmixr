@@ -1,5 +1,28 @@
 namespace ChatMixr.Models;
 
+/// <summary>Why a baseline was set or dropped, for the log.</summary>
+public enum BaselineReason
+{
+    /// <summary>A session of a program with no baseline on that device: its level then became the baseline.</summary>
+    FirstSeen,
+
+    /// <summary>A level ChatMixr did not set was worked back into a new baseline (the user's change, or anything else's).</summary>
+    OutsideChange,
+
+    /// <summary>Put back on exit (or at start) and forgotten.</summary>
+    Forgotten,
+}
+
+/// <summary>One baseline set or dropped, for the log.</summary>
+/// <param name="Key">From <see cref="SessionVolumeTracker.BaselineKey"/>.</param>
+/// <param name="Old">The baseline before, or null when there was none.</param>
+/// <param name="New">The baseline after, or null when it was forgotten.</param>
+/// <param name="Reason">What caused it.</param>
+/// <param name="Current">The session's level ChatMixr read (null when forgotten).</param>
+/// <param name="LastSet">The level ChatMixr last set on that session, or null when it had set none.</param>
+/// <param name="Factor">The wheel factor at the time (null when forgotten).</param>
+public sealed record BaselineChange(string Key, float? Old, float? New, BaselineReason Reason, float? Current, float? LastSet, float? Factor);
+
 /// <summary>
 /// Works out each app's volume from the wheel without losing the volume the user chose for it.
 /// <para>
@@ -32,6 +55,7 @@ public sealed class SessionVolumeTracker
     private readonly Dictionary<string, float> _baselines;
     private readonly Dictionary<string, float> _lastSet = new();
     private readonly HashSet<string> _restored = new();
+    private readonly List<BaselineChange> _changes = new();
 
     /// <param name="savedBaselines">Baselines from the previous run that did not exit cleanly, or none.</param>
     public SessionVolumeTracker(IReadOnlyDictionary<string, float>? savedBaselines = null)
@@ -44,6 +68,17 @@ public sealed class SessionVolumeTracker
 
     /// <summary>Set when a baseline was added or changed; the caller saves and clears it.</summary>
     public bool BaselinesChanged { get; set; }
+
+    /// <summary>
+    /// Every baseline set or dropped since the last call, oldest first, and forget them. The caller logs
+    /// them, so a level that wrongly became a baseline can be traced to the moment and the reason.
+    /// </summary>
+    public IReadOnlyList<BaselineChange> TakeChanges()
+    {
+        var changes = _changes.ToList();
+        _changes.Clear();
+        return changes;
+    }
 
     /// <summary>The key a baseline is stored under: one per output device and program.</summary>
     public static string BaselineKey(string endpointId, string programName) =>
@@ -67,7 +102,7 @@ public sealed class SessionVolumeTracker
             if (!_baselines.TryGetValue(baselineKey, out baseline))
             {
                 baseline = current;
-                SetBaseline(baselineKey, baseline);
+                SetBaseline(baselineKey, baseline, new BaselineChange(baselineKey, null, baseline, BaselineReason.FirstSeen, current, null, factor));
             }
         }
         else if (Math.Abs(current - last) > Tolerance)
@@ -80,7 +115,7 @@ public sealed class SessionVolumeTracker
             }
 
             baseline = Math.Clamp(current / factor, 0f, 1f);
-            SetBaseline(baselineKey, baseline);
+            SetBaseline(baselineKey, baseline, new BaselineChange(baselineKey, null, baseline, BaselineReason.OutsideChange, current, last, factor));
         }
         else
         {
@@ -127,9 +162,10 @@ public sealed class SessionVolumeTracker
     {
         foreach (string key in _restored)
         {
-            if (_baselines.Remove(key))
+            if (_baselines.Remove(key, out float old))
             {
                 BaselinesChanged = true;
+                _changes.Add(new BaselineChange(key, old, null, BaselineReason.Forgotten, null, null, null));
             }
         }
 
@@ -145,14 +181,18 @@ public sealed class SessionVolumeTracker
         _lastSet.Clear();
     }
 
-    private void SetBaseline(string key, float value)
+    /// <summary>Set a baseline, unless it is already that value, and record why for <see cref="TakeChanges"/>.</summary>
+    /// <param name="change">The change to record; its <c>Old</c> is filled in here.</param>
+    private void SetBaseline(string key, float value, BaselineChange change)
     {
-        if (_baselines.TryGetValue(key, out float old) && Math.Abs(old - value) <= Tolerance)
+        bool known = _baselines.TryGetValue(key, out float old);
+        if (known && Math.Abs(old - value) <= Tolerance)
         {
             return;
         }
 
         _baselines[key] = value;
         BaselinesChanged = true;
+        _changes.Add(change with { Old = known ? old : null });
     }
 }

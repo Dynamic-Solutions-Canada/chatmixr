@@ -2,6 +2,7 @@
 // receiver and its pairing with the headset by container, and that every write lands in the model.
 using System.Text.Json;
 using ChatMixr.Models;
+using static ChatMixr.Mixing.Tests.Checks;
 
 namespace ChatMixr.Mixing.Tests;
 
@@ -151,14 +152,4 @@ internal static class CaptureDemoScenarios
 
     private static DemoFixture Parse(string json) =>
         JsonSerializer.Deserialize<DemoFixture>(json, KitOptions) ?? throw new Exception("the fixture is empty");
-
-    private static bool Near(float value, float expected) => Math.Abs(value - expected) < 0.001f;
-
-    private static void Check(bool condition, string what)
-    {
-        if (!condition)
-        {
-            throw new Exception(what);
-        }
-    }
 }

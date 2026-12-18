@@ -27,7 +27,8 @@ How it all works is in [ARCHITECTURE.md](ARCHITECTURE.md); the receivers' report
 - **Virtual devices stay hidden:** software devices are never listed or mixed, judged by the audio adapter's enumerator, not the container.
 - **Defaults move together, or not at all:** Switch to brings calls along only when they were with the device being replaced, and a headset's microphone when it was the replaced device's or was left behind on a headset no longer in use; a desk microphone stays put (`Models/DefaultRoles.cs`).
 - **Voice chat is never stranded:** whenever in-game voice chat turns off, or ChatMixr exits, the communications default goes back to the user's calls device.
-- **VB-Cable is never downloaded or run by ChatMixr** (its licence forbids bundling).
+- **The chat list steps aside only while the cable carries calls,** never for the setting alone.
+- **VB-Cable is never downloaded or run by ChatMixr** (its licence forbids bundling); Repair only restarts or enables its device with Windows' `pnputil`.
 - **Home Assistant is opt-in and local:** nothing listens or is advertised until the user turns it on; every connection is encrypted with the user's key, kept with the device id and port in the protected store. Its commands go through `DeviceActions` and `AppOptions` like the popup's, and entity names and keys never change ([ARCHITECTURE.md](ARCHITECTURE.md#home-assistant)).
 - **Untested receivers stay untested:** only the Nova 7X and Nova 7X Gen 2 are measured; never call another model tested.
 

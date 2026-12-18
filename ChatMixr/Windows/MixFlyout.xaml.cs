@@ -79,6 +79,7 @@ public sealed partial class MixFlyout : Window
         DeviceActions.HiddenChanged += OnChanged;
         DeviceActions.InGameVoiceChatChanged += OnChanged;
         AppOptions.Changed += OnChanged;
+        CableRepair.Changed += OnChanged;
     }
 
     /// <summary>True while the flyout is showing.</summary>
@@ -145,8 +146,11 @@ public sealed partial class MixFlyout : Window
 
         RefreshVolume(snapshot);
 
-        InGameChatSwitch.Visibility = snapshot.CableName != null ? Visibility.Visible : Visibility.Collapsed;
-        SetUpInGameChat.Visibility = snapshot.HasScanned && snapshot.CableName == null ? Visibility.Visible : Visibility.Collapsed;
+        // A broken cable keeps the switch, so in-game voice chat can still be turned off; only with no
+        // cable at all does the set-up link take its place.
+        bool cableInstalled = snapshot.CableName != null || snapshot.CableFault != null;
+        InGameChatSwitch.Visibility = cableInstalled ? Visibility.Visible : Visibility.Collapsed;
+        SetUpInGameChat.Visibility = snapshot.HasScanned && !cableInstalled ? Visibility.Visible : Visibility.Collapsed;
         if (!SettingsManager.Current.MixShortcuts)
         {
             ShortcutsProblem.Visibility = Visibility.Collapsed;
@@ -163,11 +167,14 @@ public sealed partial class MixFlyout : Window
         bool failed = virtualChat && snapshot.Relay == RelayState.Failed;
         InGameChatProblem.Visibility = failed ? Visibility.Visible : Visibility.Collapsed;
 
+        CableFaultHost.Content = MixVisuals.CableBroken(snapshot) ? CableWarning.Create(snapshot, OpenChatApps) : null;
+        CableFaultHost.Visibility = CableFaultHost.Content != null ? Visibility.Visible : Visibility.Collapsed;
+
         MicrophoneHost.Content = MicrophoneWarning.Create(snapshot);
         MicrophoneHost.Visibility = MicrophoneHost.Content != null ? Visibility.Visible : Visibility.Collapsed;
 
         SonarPanel.Children.Clear();
-        bool showSonar = snapshot.SonarRunning && snapshot.Devices.Any(d => d.HasWheel);
+        bool showSonar = MixVisuals.SonarConflict(snapshot);
         if (showSonar)
         {
             SonarPanel.Children.Add(EmptyState.Create(UiText.Get("sonar.warning")));
@@ -264,7 +271,10 @@ public sealed partial class MixFlyout : Window
         }
     }
 
-    private void SetUpInGameChat_Click(object sender, RoutedEventArgs e)
+    private void SetUpInGameChat_Click(object sender, RoutedEventArgs e) => OpenChatApps();
+
+    /// <summary>Close the popup (and its Options panel) and open the Chat apps page.</summary>
+    private void OpenChatApps()
     {
         OptionsFlyout.Hide();
         _controller.Dismiss();

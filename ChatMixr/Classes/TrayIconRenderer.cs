@@ -17,8 +17,11 @@ public enum TrayStatus
     /// <summary>A wheel or a slider turns something down on at least one device: a green dot.</summary>
     Mixing,
 
-    /// <summary>SteelSeries Sonar is running and takes the apps' audio away from the headset: an amber dot.</summary>
-    SonarConflict,
+    /// <summary>
+    /// Something stops the mix working as set: SteelSeries Sonar takes the apps' audio away from the
+    /// headset, or the virtual cable for in-game voice chat is broken. An amber dot.
+    /// </summary>
+    Attention,
 }
 
 /// <summary>
@@ -31,12 +34,12 @@ internal static class TrayIconRenderer
     private static readonly Color Green = Color.FromArgb(34, 197, 94);
     private static readonly Color Amber = Color.FromArgb(245, 158, 11);
 
-    /// <summary>The status a snapshot shows; a Sonar conflict wins over everything else.</summary>
+    /// <summary>The status a snapshot shows; a problem (Sonar, a broken cable) wins over everything else.</summary>
     public static TrayStatus StatusOf(MixSnapshot snapshot)
     {
-        if (snapshot.SonarRunning && snapshot.Devices.Any(d => d.HasWheel))
+        if (MixVisuals.SonarConflict(snapshot) || MixVisuals.CableBroken(snapshot))
         {
-            return TrayStatus.SonarConflict;
+            return TrayStatus.Attention;
         }
 
         if (snapshot.Devices.Any(MixVisuals.IsBalancing))
@@ -59,7 +62,7 @@ internal static class TrayIconRenderer
         return TrayIconRasterizer.Render(size, (g, side) =>
         {
             DrawHeadset(g, side, outline);
-            if (status is TrayStatus.Mixing or TrayStatus.SonarConflict)
+            if (status is TrayStatus.Mixing or TrayStatus.Attention)
             {
                 DrawDot(g, side, status == TrayStatus.Mixing ? Green : Amber, darkTaskbar);
             }
