@@ -6,7 +6,8 @@
 # package built from this repo (.artifacts/windows-build, or CAPTURE_MSIX; only a package signed with the
 # shared development certificate reads the fixture), copies the guest scripts and the fixture in, then
 # reset-app.ps1 -Snapshot puts the fixture in ChatMixr's data folder before its first start, starts it
-# once and keeps the settings it writes as the state every language starts from.
+# once and keeps the settings it writes as the state every language starts from. Last, gamebar-setup.ps1
+# arranges Xbox Game Bar for the Game Bar scene.
 here="$(dirname "${BASH_SOURCE[0]}")"
 
 msix="${CAPTURE_MSIX:-$(ls -t .artifacts/windows-build/*/artifacts/*-x64.msix 2>/dev/null | head -1 || true)}"
@@ -27,5 +28,17 @@ snapshot_out="$(app_test_run '& C:\apptest\reset-app.ps1 -Snapshot' | tr -d '\r'
 echo "$snapshot_out"
 if ! grep -q '^fixture: ' <<<"$snapshot_out" || ! grep -q '^snapshot: ' <<<"$snapshot_out"; then
     log "reset-app.ps1 -Snapshot did not put the capture demo in place and keep ChatMixr's settings"
+    return 1
+fi
+
+# The Game Bar scene: arrange Game Bar once, in en-US, before the first language switch; it keeps the
+# layout through every language's restart (gamebar-setup.ps1 has the details).
+app_test_put "$WINDOWS_BUILD_TOOLS/vm/app-test/gamebar.ps1"
+app_test_put "$here/gamebar-setup.ps1"
+gamebar_out="$(app_test_run '& C:\apptest\gamebar-setup.ps1' | tr -d '\r' || true)"
+echo "$gamebar_out"
+if ! grep -q '^game bar ready$' <<<"$gamebar_out"; then
+    app_test_get 'out/gamebar-setup/*.png' "$CAPTURE_OUT/" || true
+    log "gamebar-setup.ps1 did not arrange Game Bar; its shots are in $CAPTURE_OUT"
     return 1
 fi

@@ -50,6 +50,13 @@
       "theme": "dark",
       "caption": "Settings: automatic switching and shortcuts for the mix.",
       "alt": "ChatMixr's Settings page in the dark theme: Start with Windows on, Switch devices when a headset turns on or off on, Switch devices when a TV, monitor or speaker turns on or off off, and Keyboard shortcuts for the mix on with Ctrl+Shift+= toward chat and Ctrl+Shift+- toward game."
+    },
+    {
+      "file": "screenshots/{locale}/06-gamebar-dark.png",
+      "source": "raw/microsoft/{locale}/05-gamebar-dark.png",
+      "theme": "dark",
+      "caption": "Xbox Game Bar widget: press Win+G to move the mix and switch devices without leaving your game.",
+      "alt": "Xbox Game Bar open over the desktop in the dark theme, with the ChatMixr widget under its toolbar: cards for the Arctis Nova 7X headphones, in use, at 64% battery with Discord and msedge playing and a slider set by its wheel; Speakers (Creative Pebble V3) with its slider toward game and LG TV with its slider toward chat, each with a Switch to button."
     }
   ]
 }

@@ -3,7 +3,7 @@
 # after the language switch, restart and 200% prepare).
 # Languages share one session, so reset-app.ps1 first puts ChatMixr back to the setup hook's snapshot in
 # this language (stop, restore settings.json, start). Then shots.ps1 sets the scenes' own state, captures
-# the five screenshots and ends with "capture finished: $LOCALE"; this copies every raw capture the
+# the six screenshots and ends with "capture finished: $LOCALE"; this copies every raw capture the
 # manifest names, with its .json sidecar, to "$CAPTURE_OUT/$LOCALE". A language whose capture did not
 # finish, or whose files did not all arrive, keeps nothing and fails.
 here="$(dirname "${BASH_SOURCE[0]}")"

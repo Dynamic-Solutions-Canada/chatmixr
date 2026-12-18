@@ -7,7 +7,7 @@ screenshot-desktop.ps1 -Mode Prepare, with Windows already in the locale's displ
 reset for it (reset-app.ps1 -Locale, which needs the capture demo's fixture in the data folder).
 app_test_ui passes no arguments, so run it through app_test_run, which does:
 app_test_run '& C:\apptest\shots.ps1 -Locale de-DE'. capture-locale.sh runs both once per language
-(store-assets/README.md, "Screenshots", has every step). Saves the five raw captures to
+(store-assets/README.md, "Screenshots", has every step). Saves the six raw captures to
 C:\apptest\out\<Locale>\, named as in store-assets/manifest.json, each with the .json sidecar the kit's
 renderer crops by, and ends with "capture finished: <Locale>"; a run that stops early never prints it.
 
@@ -22,7 +22,7 @@ fixed window title or the tray tooltip's product name, never by translated text,
 every language. Lengths are written in logical pixels (the 1920 x 1080 desktop) and multiplied by the
 display scale, because UI Automation, the cursor and the window helpers all work in physical pixels.
 
-Written December 11, 2026 and not yet run in the VM.
+Written December 11, 2026; ran end to end in the VM on December 18, 2026 (the Game Bar scene added).
 #>
 param(
     # The listing locale to capture, such as de-DE: the output folder, and the app's language.
@@ -54,6 +54,11 @@ $WindowHeight = 700
 # use, a press only shows the popup at the wheel's position. A virtual key, not a character, so it is
 # the same key on every keyboard layout.
 $TowardChatKey = 0xBB
+
+# The Game Bar scene's frame, in logical pixels: Game Bar's toolbar and the ChatMixr widget under it, as
+# gamebar-setup.ps1 arranges them. Game Bar has no UI Automation tree to read it from, so the sidecar
+# takes it from here, and the renderer centres its crop on it.
+$GameBarFrame = @{ X = 713; Y = 29; Width = 494; Height = 479 }
 
 # ---- Output and log ------------------------------------------------------------------------------------
 
@@ -433,6 +438,53 @@ function Save-MixPopupScene {
     }
 }
 
+<#
+05: Xbox Game Bar with the ChatMixr widget, opened with Win+G. Game Bar reopens the widget where
+gamebar-setup.ps1 left it, and ChatMixr's log says when the widget has connected and shows the devices.
+Game Bar has no UI Automation tree, so the capture is told its frame ($GameBarFrame) and dumps no
+elements, and nothing may be activated, which would close Game Bar. Win+G closes it again afterwards.
+#>
+function Save-GameBarScene {
+    . C:\apptest\gamebar.ps1
+
+    # The widget's connections so far, counted across all of ChatMixr's logs. Not gamebar.ps1's
+    # Wait-LogLine: the session's pinned clock keeps going back to the same minute, so its clock-based
+    # timeout never ends and its newest log file is a guess; Wait-For counts its tries instead.
+    $countConnections = {
+        $logs = @(Get-ChildItem (Join-Path $dataDir 'logs.*.txt') -ErrorAction SilentlyContinue)
+        if (-not $logs) { return 0 }
+        @($logs | Select-String -Pattern 'Game Bar widget connected' -SimpleMatch).Count
+    }
+    $before = & $countConnections
+
+    # Away from the toolbar and the widget, so nothing shows a hover state.
+    [UiNative]::SetCursorPos((P 1800), (P 900)) | Out-Null
+    Switch-GameBar '' 6 | Out-Null
+    Wait-For { (& $countConnections) -gt $before } 20 'the Game Bar widget to connect to ChatMixr (did gamebar-setup.ps1 open it?)' | Out-Null
+    # The widget draws the devices a moment after it connects.
+    Start-Sleep -Seconds 3
+
+    # Win+G leaves Game Bar's keyboard focus on its Widget menu button, drawn with a focus ring and its
+    # tooltip. A click on blank space in the widget, right of its status line, clears both; then the
+    # pointer goes back out of the way.
+    Invoke-ClickAt (P 1062) (P 166)
+    [UiNative]::SetCursorPos((P 1800), (P 900)) | Out-Null
+    Start-Sleep -Seconds 2
+
+    # The taskbar stands in for the window the capture helper expects: it gives the display scale, and is
+    # neither activated nor dumped here; the frame comes from $GameBarFrame.
+    $taskbar = $UiRoot.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($UiA::ClassNameProperty, 'Shell_TrayWnd')))
+    if (-not $taskbar) { throw 'no taskbar to read the display scale from' }
+    function Set-WindowActive($Window, [int]$Attempts = 5) { }
+    function Save-ElementDump([string]$Name, $Window) { }
+    function Get-WindowFrame($Window) {
+        [pscustomobject]@{ X = (P $GameBarFrame.X); Y = (P $GameBarFrame.Y); Width = (P $GameBarFrame.Width); Height = (P $GameBarFrame.Height) }
+    }
+    Save-LocaleCapture '05-gamebar-dark' $taskbar
+
+    Switch-GameBar '' 4 | Out-Null
+}
+
 # ---- Run -----------------------------------------------------------------------------------------------
 
 Assert-Scale
@@ -448,6 +500,7 @@ Start-Sleep -Seconds 1
 
 Save-PopupScene
 Save-MixPopupScene
+Save-GameBarScene
 
 Note 'done'
 Write-Output "capture finished: $Locale"
