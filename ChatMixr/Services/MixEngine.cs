@@ -78,10 +78,17 @@ public sealed class MixEngine : IDisposable
     private static readonly TimeSpan EndpointWait = TimeSpan.FromSeconds(15);
 
     /// <summary>
-    /// Receivers unplugged while their headset was on, until they are plugged in again: their playback
-    /// devices are never picked, even in the moment before Windows removes them.
+    /// Receivers unplugged while ChatMixr runs, until they are plugged in again, each with whether its
+    /// headset was on (and so asked for a switch). Their playback devices are never picked, even in the
+    /// moment before Windows removes them.
     /// </summary>
-    private readonly HashSet<Guid> _unplugged = new();
+    private readonly Dictionary<Guid, bool> _unplugged = new();
+
+    /// <summary>
+    /// Playback devices that appeared after the first scan, and when, while it is still judged whether
+    /// one is a headset that came back turned off (<see cref="LeaveReturnedHeadsets"/>).
+    /// </summary>
+    private readonly Dictionary<string, DateTime> _appearedAt = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// After an unplug, the earliest a scan may auto-switch, or null when none is due. Waiting a moment
@@ -452,6 +459,13 @@ public sealed class MixEngine : IDisposable
     private void Switch(string deviceId, SwitchScope scope)
     {
         Logger.Info("Switching to {Device} ({Scope})", _devices.TryGetValue(deviceId, out var d) ? d.Info.Name : deviceId, scope);
+
+        // Chosen here for games and media, not by Windows: it stays, even when it is a headset that is off.
+        if (scope is SwitchScope.Follow or SwitchScope.Output or SwitchScope.All)
+        {
+            _appearedAt.Remove(deviceId);
+        }
+
         _defaults.Switch(deviceId, scope, MicrophoneOf, HeadsetOfMicrophone, CableHoldsCalls ? _cable!.Id : null);
         Publish();
     }
@@ -598,7 +612,8 @@ public sealed class MixEngine : IDisposable
             }
 
             // Plugged back in before the switch its unplug asked for: its arrival decides instead.
-            if (_unplugged.Remove(receiver.ContainerId))
+            // One that was off asked for nothing, so it leaves another headset's switch alone.
+            if (_unplugged.Remove(receiver.ContainerId, out bool wasOn) && wasOn)
             {
                 _switchAfterUnplug = null;
             }
@@ -635,6 +650,7 @@ public sealed class MixEngine : IDisposable
         foreach (string gone in _devices.Keys.Where(id => !present.Any(o => SameId(o.Id, id))).ToList())
         {
             _devices.Remove(gone);
+            _appearedAt.Remove(gone);
             removedNow.Add(gone);
         }
 
@@ -652,6 +668,7 @@ public sealed class MixEngine : IDisposable
                 if (_hasScanned)
                 {
                     arrivedNow.Add(output.Id);
+                    _appearedAt[output.Id] = DateTime.UtcNow;
                 }
             }
         }
@@ -661,6 +678,7 @@ public sealed class MixEngine : IDisposable
         _microphoneFix = MicrophoneFix(recording);
         _sonarRunning = IsSonarRunning();
         SwitchAfterScan();
+        LeaveReturnedHeadsets();
         SwitchForDeviceChanges(removedNow);
         _arrivedLastScan = arrivedNow;
         _removedLastScan = removedNow;
@@ -921,6 +939,37 @@ public sealed class MixEngine : IDisposable
     }
 
     /// <summary>
+    /// After a scan: when a headset's playback device came back with the headset off and Windows made it
+    /// the device in use again, switch to the first ready device (<see cref="HeadsetPower.Returned"/>).
+    /// Part of auto-switching for headsets, so nothing happens with that off.
+    /// </summary>
+    private void LeaveReturnedHeadsets()
+    {
+        // An unplugged receiver's own switch goes first; this one is judged again on the next scan.
+        if (_switchAfterUnplug != null)
+        {
+            return;
+        }
+
+        foreach (var (id, appeared) in _appearedAt.ToList())
+        {
+            var device = _devices[id];
+            var verdict = HeadsetPower.Returned(DateTime.UtcNow - appeared, HeadsetOf(device)?.On, SameId(id, _defaults.Output));
+            if (verdict == ReturnVerdict.Wait)
+            {
+                continue;
+            }
+
+            _appearedAt.Remove(id);
+            if (verdict == ReturnVerdict.SwitchAway && _autoSwitch)
+            {
+                Logger.Info("{Device} came back turned off, and Windows made it the device in use", device.Info.Name);
+                SwitchToPreferred();
+            }
+        }
+    }
+
+    /// <summary>
     /// Switch to the first device in the user's order that is ready (<see cref="DeviceOrder.Preferred"/>):
     /// a wireless headset while it is on, any other device always; hidden devices never. Shows the device
     /// in the on-screen popup. Nothing happens when it is already in use.
@@ -987,16 +1036,13 @@ public sealed class MixEngine : IDisposable
 
     /// <summary>
     /// A device auto-switching may pick: a wireless headset only while on, anything else always, and
-    /// never one whose receiver was just unplugged.
+    /// never one whose receiver is unplugged (<see cref="HeadsetPower.IsReady"/>).
     /// </summary>
     private bool IsReady(DeviceState device)
     {
-        if (device.Info.ContainerId is Guid container && _unplugged.Contains(container))
-        {
-            return false;
-        }
-
-        return HeadsetOf(device) is not { } headset || headset.On == true;
+        bool receiverGone = device.Info.ContainerId is Guid container && _unplugged.ContainsKey(container);
+        var headset = HeadsetOf(device);
+        return HeadsetPower.IsReady(receiverGone, headset != null, headset?.On);
     }
 
     /// <summary>
@@ -1083,11 +1129,14 @@ public sealed class MixEngine : IDisposable
         if (!_receivers.Values.Any(r => r.ContainerId == container))
         {
             // Never at exit, which closes every receiver itself.
-            if (_headsetState.GetValueOrDefault(container).On == true && !_disposed)
+            if (!_disposed)
             {
-                Logger.Info("Headset {Container}'s receiver was unplugged while on", container);
-                _unplugged.Add(container);
-                if (_autoSwitch)
+                // Remembered on or off: without its receiver the device no longer counts as a headset,
+                // and would pass for a speaker that is always ready until Windows removes it.
+                bool wasOn = _headsetState.GetValueOrDefault(container).On == true;
+                _unplugged[container] = wasOn;
+                Logger.Info("Headset {Container}'s receiver was unplugged while {State}", container, wasOn ? "on" : "off or unknown");
+                if (wasOn && _autoSwitch)
                 {
                     _switchAfterUnplug = DateTime.UtcNow + UnplugSettle;
                 }

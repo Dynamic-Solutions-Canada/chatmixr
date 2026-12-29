@@ -44,6 +44,8 @@ var scenarios = new List<(string Name, Action Body)>
     ("reordering keeps the place of devices that aren't connected", OrderSaveKeepsAbsent),
     ("auto-switching picks the first ready device in the user's order", PreferredDevice),
     ("a receiver plugged in while running brings its headset on; one found at start doesn't", HeadsetPowerChanges),
+    ("a headset that is off, or whose receiver is unplugged, is never picked", HeadsetReadiness),
+    ("a headset that comes back turned off doesn't keep the sound Windows gives it", HeadsetReturnsOff),
     ("a wheel's flicker of a step or two never shows the mix popup; a real turn does, and it follows smoothly", WheelPopupIgnoresFlicker),
     ("a wheel that keeps flickering after a turn can't hold the popup open", WheelPopupFlickerAfterTurn),
     ("a TV appearing is switched to only when it is first in the order; the device in use going away switches", DeviceChangesSwitch),
@@ -348,6 +350,33 @@ void HeadsetPowerChanges()
     Check(!HeadsetPower.IsChange(HeadsetPower.Before(null, connectedLate: true), false), "plugged in with the headset off: no switch");
     Check(HeadsetPower.IsChange(HeadsetPower.Before(true, connectedLate: false), false), "a known headset turning off: turned off");
     Check(!HeadsetPower.IsChange(HeadsetPower.Before(true, connectedLate: true), true), "a later status answer that it's still on: no switch");
+}
+
+void HeadsetReadiness()
+{
+    Check(HeadsetPower.IsReady(receiverGone: false, isHeadset: true, on: true), "a headset that is on: ready");
+    Check(!HeadsetPower.IsReady(receiverGone: false, isHeadset: true, on: false), "a headset that is off: not ready");
+    Check(!HeadsetPower.IsReady(receiverGone: false, isHeadset: true, on: null), "a headset not heard from yet: not ready");
+    Check(HeadsetPower.IsReady(receiverGone: false, isHeadset: false, on: null), "a speaker: always ready");
+
+    // From a real log: the receiver went with the headset off, Windows still listed its playback device
+    // for ten seconds, and the TV in use went away in between.
+    Check(!HeadsetPower.IsReady(receiverGone: true, isHeadset: false, on: null), "its receiver unplugged, still listed: not ready");
+}
+
+void HeadsetReturnsOff()
+{
+    var early = HeadsetPower.ReturnSettle - TimeSpan.FromSeconds(1);
+    var settled = HeadsetPower.ReturnSettle;
+    var late = HeadsetPower.ReturnWindow + TimeSpan.FromSeconds(1);
+
+    Check(HeadsetPower.Returned(settled, on: false, inUse: true) == ReturnVerdict.SwitchAway, "back, off and in use: switch away");
+    Check(HeadsetPower.Returned(early, on: false, inUse: true) == ReturnVerdict.Wait, "off just after it appears may still be linking: wait");
+    Check(HeadsetPower.Returned(early, on: true, inUse: true) == ReturnVerdict.Leave, "it linked, so it is on: leave it");
+    Check(HeadsetPower.Returned(settled, on: null, inUse: true) == ReturnVerdict.Wait, "its receiver hasn't answered: wait");
+    Check(HeadsetPower.Returned(settled, on: false, inUse: false) == ReturnVerdict.Wait, "Windows may still move to it: wait");
+    Check(HeadsetPower.Returned(late, on: false, inUse: true) == ReturnVerdict.Leave, "picked by hand later on: the pick sticks");
+    Check(HeadsetPower.Returned(late, on: null, inUse: true) == ReturnVerdict.Leave, "a speaker is never switched away from");
 }
 
 void WheelPopupIgnoresFlicker()
